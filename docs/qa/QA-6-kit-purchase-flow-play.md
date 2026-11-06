@@ -50,7 +50,7 @@ Die Nummern 1–14 entsprechen den Punkten der Checkliste in QA-5, ab 15 folgen 
 
 ## Behoben nach dem Lauf
 
-- Befund 15: `EditorScreen.kt` schließt nach einem Kauf auch das Menü, wenn das Pro-Sheet offen war; die Danke-Meldung erscheint dann im Editor. Auf dem Gerät noch nicht geprüft (braucht einen neuen internen Build und einen neuen Kauf über das Menü).
+- Befund 15: `EditorScreen.kt` schließt nach einem Kauf auch das Menü, wenn das Pro-Sheet offen war; die Danke-Meldung erscheint dann im Editor. Auf dem Gerät geprüft mit 1.8.8 (Code 23) aus dem internen Track: Pro-Recht aus `GPA.<removed>` entfernt, neu gekauft über Menü → Dahlia → Dahlia Pro (`GPA.<removed>`, 20:37), das Menü schließt, „Danke! Pro ist freigeschaltet.“ erscheint. Bild `p15-thanks-after-fix.png`.
 
 - Befund 16: `pro_restore_not_found` in allen zehn Sprachen neu: Play ordnet den Kauf dem installierenden Konto zu; mit dem anderen Konto deinstallieren, im Play Store wechseln, neu installieren; der Hinweis, dass Favoriten dabei verloren gehen, wenn Android sie nicht aus der Sicherung zurückholt. Lazy Moves hatte denselben Rat und hat ihn in `84a85c1` korrigiert.
 
@@ -58,7 +58,7 @@ Die Nummern 1–14 entsprechen den Punkten der Checkliste in QA-5, ab 15 folgen 
 
 - Flugmodus aus, Gerät auf dem Startbildschirm.
 
-- Dahlia 1.8.7 (Code 22) aus dem internen Track auf dem Tablet, installiert von <Testkonto 3>, Pro gekauft (`GPA.<removed>`, nicht erstatten).
-- Erstattet: `GPA.<removed>` (Vorbereitung), `GPA.<removed>` (Punkt 9), `GPA.<removed>` (von Play selbst, Punkt 12).
+- Dahlia 1.8.8 (Code 23) aus dem internen Track auf dem Tablet, installiert von <Testkonto 3>, Pro gekauft (`GPA.<removed>`, nicht erstatten).
+- Erstattet: `GPA.<removed>` (Vorbereitung), `GPA.<removed>` (Punkt 3, für die Prüfung von Befund 15), `GPA.<removed>` (Punkt 9), `GPA.<removed>` (von Play selbst, Punkt 12).
 - Play Store auf dem Tablet: Daten am 6. November gelöscht (Mathis' OK), Konto <Testkonto 3> aktiv, <Testkonto 1> angemeldet.
-- Interner Track: 1.8.7 (Code 22); Produktion unverändert 1.8.5 (Code 20). Kein Tag gesetzt.
+- 1.8.8 (Code 23) mit beiden Korrekturen in die Produktion befördert, Tag `android-v1.8.8` (siehe `docs/store/STORE-1-play-listing.md`).
