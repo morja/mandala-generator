@@ -52,6 +52,8 @@ Apple allows 55 characters for the description, so the Play text (STORE-1) was s
 
 - 28 November 2026, evening: App Privacy set to "Data Not Collected" and published (Chrome); Dahlia Pro added to the draft review submission; version 1.0 switched to build 1.0 (5); descriptions in all 11 locales name the iPad next to the iPhone. China mainland removed from the availability of the app and of Dahlia Pro (Mathis' decision), because Apple now requires a Security Assessment report and an AIGC services declaration for China mainland; Hong Kong, Taiwan and Macau stay. Adding the version to the submission is still blocked by the DAC7 compliance information, which Mathis enters himself.
 
+- Submitted on 28 November 2026 at about 19:30 (Mathis' OK): iOS app 1.0 with build 1.0 (5) and Dahlia Pro, "2 Items Submitted", status "Waiting for Review". Release is manual: after approval Mathis decides the day and the version is released by hand. DAC7 information entered by Mathis before.
+
 ### Open, with the packages
 
 - Screenshots, listing, age rating, review information and the product's review screenshot were entered through the API on 28 November 2026 (section "Version 1.0 in App Store Connect" below). The first in-app purchase is submitted together with the first app version.
