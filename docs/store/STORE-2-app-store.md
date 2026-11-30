@@ -55,6 +55,7 @@ Apple allows 55 characters for the description, so the Play text (STORE-1) was s
 - Submitted on 28 November 2026 at about 19:30 (Mathis' OK): iOS app 1.0 with build 1.0 (5) and Dahlia Pro, "2 Items Submitted", status "Waiting for Review". Release is manual: after approval Mathis decides the day and the version is released by hand. DAC7 information entered by Mathis before.
 
 - 30 November 2026: Apple's automated analysis stopped the review (guideline 2.3.6, "may include advertising" while the age rating says no). Dahlia has no advertising; a "No advertising" statement now opens the App Review notes (API), and Mathis approved a reply to App Review confirming it, sent the same day. Dahlia Pro stays "Ready for Review"; "Resubmit to App Review" was still disabled after the reply.
+- 30 November 2026, evening: resubmission attempted with Mathis' OK (API, PATCH reviewSubmissions submitted=true). Refused with 409 "Version is not ready to be submitted yet, please try again later": the version item stays REJECTED until App Review answers the reply. The age rating declaration says no advertising, as it should.
 
 ### Open, with the packages
 
