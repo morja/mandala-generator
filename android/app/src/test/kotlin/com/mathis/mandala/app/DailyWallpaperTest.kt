@@ -16,4 +16,14 @@ class DailyWallpaperTest {
         assertEquals(Duration.ofHours(24) to Duration.ofHours(28), DailyWallpaper.nextWindow(LocalDateTime.of(2026, 10, 23, 4, 0)))
     }
 
+    /** The turn moves on once per morning (PERF-1): a retry the same morning sees that the run is done. */
+    @Test
+    fun aMorningRunsFromFourUntilFourTheNextDay() {
+        val morning = DailyWallpaper.morning(LocalDateTime.of(2026, 12, 1, 4, 0))
+        assertEquals(morning, DailyWallpaper.morning(LocalDateTime.of(2026, 12, 1, 7, 30)))
+        assertEquals(morning, DailyWallpaper.morning(LocalDateTime.of(2026, 12, 1, 17, 15)))
+        assertEquals(morning, DailyWallpaper.morning(LocalDateTime.of(2026, 12, 2, 3, 59)))
+        assertEquals(morning + 1, DailyWallpaper.morning(LocalDateTime.of(2026, 12, 2, 4, 0)))
+        assertEquals(morning - 1, DailyWallpaper.morning(LocalDateTime.of(2026, 12, 1, 3, 59)))
+    }
 }

@@ -21,6 +21,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.io.File
 import java.time.Duration
@@ -116,6 +117,20 @@ object DailyWallpaper {
         return Duration.between(now, LocalDateTime.of(day, EARLIEST)) to Duration.between(now, LocalDateTime.of(day, LATEST))
     }
 
+    /**
+     * The morning a moment belongs to, as a day number: a day starts at [EARLIEST], so a run at
+     * 2 o'clock still counts for the day before. The turn moves on at most once per morning.
+     */
+    internal fun morning(now: LocalDateTime): Long = now.minusHours(EARLIEST.hour.toLong()).minusMinutes(EARLIEST.minute.toLong()).toLocalDate().toEpochDay()
+
+    /** Whether this morning's run already finished; a retry or a stray start then only plans the next one. */
+    fun ranThisMorning(context: Context, now: LocalDateTime = LocalDateTime.now()): Boolean =
+        prefs(context).getLong(KEY_DONE_MORNING, Long.MIN_VALUE) == morning(now)
+
+    fun markRan(context: Context, now: LocalDateTime = LocalDateTime.now()) {
+        prefs(context).edit().putLong(KEY_DONE_MORNING, morning(now)).apply()
+    }
+
     /** After Android stopped a run, tries again in a quarter of an hour, charging or not. */
     fun retrySoon(context: Context) {
         val job = JobInfo.Builder(JOB_ID, ComponentName(context, DailyWallpaperJob::class.java))
@@ -175,12 +190,23 @@ object DailyWallpaper {
     private const val KEY_LAST_NAME = "last_name"
     private const val KEY_CHOSEN = "chosen"
     private const val KEY_LAST_ID = "last_id"
+    private const val KEY_DONE_MORNING = "done_morning"
     private const val RETRY_MS = 15 * 60 * 1000L
 }
 
-/** Runs [DailyWallpaper.setNext] (or only moves the turn on, for the widget) in the morning and plans the next day. */
+/**
+ * Runs [DailyWallpaper.setNext] (or only moves the turn on, for the widget) in the morning and plans the next day.
+ *
+ * Planning the next day reuses this job's id, and scheduling an id that is running makes Android stop
+ * the run with "cancelled by app". That stop must not count as an interruption: until 1.9.0 it planned
+ * a retry in a quarter of an hour, which ran the whole morning job again and again all day (PERF-1).
+ */
 class DailyWallpaperJob : JobService() {
     private var scope: CoroutineScope? = null
+
+    /** Set right before this run plans the next day itself; the stop that follows is expected. */
+    @Volatile
+    private var replanning = false
 
     override fun onStartJob(params: JobParameters): Boolean {
         val wallpaper = DailyWallpaper.isOn(this) && Pro.isUnlocked(this)
@@ -188,19 +214,31 @@ class DailyWallpaperJob : JobService() {
         if (!wallpaper && !widget) return false
         val s = CoroutineScope(SupervisorJob() + Dispatchers.Default).also { scope = it }
         s.launch {
-            runCatching { if (wallpaper) DailyWallpaper.setNext(applicationContext) else DailyWallpaper.advance(applicationContext) }
-            // The widgets are drawn in a job of their own, each on its own.
-            runCatching { MandalaWidget.refresh(applicationContext) }
-            DailyWallpaper.schedule(applicationContext)
+            val app = applicationContext
+            // A retry after this morning's run already finished only plans tomorrow.
+            if (!DailyWallpaper.ranThisMorning(app)) {
+                runCatching { if (wallpaper) DailyWallpaper.setNext(app) else DailyWallpaper.advance(app) }
+                DailyWallpaper.markRan(app)
+                // The widgets are drawn in a job of their own, each on its own.
+                runCatching { MandalaWidget.refresh(app) }
+            }
+            // Stopped meanwhile: the retry onStopJob planned stays, and it only plans tomorrow.
+            if (!isActive) return@launch
+            replanning = true
             jobFinished(params, false)
+            DailyWallpaper.schedule(app)
         }
         return true
     }
 
-    /** Android stopped the job (charger pulled, for example); it runs again soon. */
+    /** Android stopped the job (charger pulled, for example); it runs again soon, unless the stop came from planning tomorrow. */
     override fun onStopJob(params: JobParameters): Boolean {
         scope?.cancel()
-        DailyWallpaper.retrySoon(applicationContext)
+        if (!replanning && !expectedStop(params)) DailyWallpaper.retrySoon(applicationContext)
         return false
     }
+
+    /** From Android 12 on the reason is known: a stop caused by this app's own scheduling is never retried. */
+    private fun expectedStop(params: JobParameters): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && params.stopReason == JobParameters.STOP_REASON_CANCELLED_BY_APP
 }
