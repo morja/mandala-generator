@@ -1,0 +1,1 @@
+Háttérben sokkal kevesebb akkumulátort használ: a nap mandalája most a terveknek megfelelően reggelente egyszer változik. Új a menüben: a „Start fresh” egyetlen egyszerű réteggel indul.

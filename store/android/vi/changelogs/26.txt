@@ -1,0 +1,1 @@
+Tốn ít pin hơn nhiều khi chạy nền: mandala của ngày giờ chỉ đổi một lần mỗi sáng, đúng như dự định. Mới trong menu: "Start fresh" bắt đầu với một lớp đơn giản.

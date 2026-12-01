@@ -1,0 +1,1 @@
+Kuluttaa taustalla paljon vähemmän akkua: päivän mandala vaihtuu nyt kerran aamussa, kuten pitääkin. Uutta valikossa: ”Start fresh” aloittaa yhdellä yksinkertaisella tasolla.

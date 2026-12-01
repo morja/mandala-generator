@@ -1,0 +1,1 @@
+Consuma molta meno batteria in background: il mandala del giorno ora cambia una volta al mattino, come previsto. Novità nel menu: "Ricomincia da capo" parte da un solo livello semplice.

@@ -1,0 +1,1 @@
+Consomme beaucoup moins de batterie en arrière-plan : le mandala du jour change désormais une fois par matin, comme prévu. Nouveau dans le menu : « Repartir de zéro » commence avec un seul calque simple.

@@ -1,0 +1,1 @@
+Uses far less battery in the background: the mandala of the day now changes once a morning, as intended. New in the menu: "Start fresh" begins with one plain layer.

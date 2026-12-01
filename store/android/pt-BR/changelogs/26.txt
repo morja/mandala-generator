@@ -1,0 +1,1 @@
+Usa muito menos bateria em segundo plano: a mandala do dia agora muda uma vez por manhã, como previsto. Novo no menu: "Começar do zero" começa com uma única camada simples.
