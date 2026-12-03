@@ -83,11 +83,13 @@ On 23 October 2026 the pages moved to `/apps/dahlia` and `/apps/privacy/dahlia` 
 | Name (EN / DE) | Dahlia Pro |
 | Description (EN) | Up to five layers, emblems, text, moving layers, 2048 px, framing and finish, SVG, wallpaper pair, daily and live wallpaper. One-time purchase. |
 | Beschreibung (DE) | Bis zu fünf Ebenen, Embleme, Text, Ebenen verschieben, 2048 px, Ausschnitt und Feinschliff, SVG, Hintergrund-Paar, täglich und live. Einmaliger Kauf. |
-| Price | 2.99 € in Germany from version 1.3 (before 1.99 €): base price 2.51 € for all 174 countries, set in the Play Console on 22 October 2026 (US 2.79 $) |
+| Price | 3.99 € in the whole eurozone since 3 December 2026 (before 2.99 € from version 1.3, 1.99 € before that), from the shared price rule (`~/Work/Cockpit/config/play-prices.json`, tier 3.99): US 3.99 $, GB 3.49 £, CH 3.90 CHF, JP 650 ¥, IN 159 ₹, BR 10.99 R$, TR 119.99 ₺; other countries Google's conversion of the 3.35 € net price |
 
 In the Play Console since 22 October 2026: active. The descriptions above (ADR-0016 as amended for 1.4.1) were written there through the API on 22 October 2026 (`oneTimeProducts:batchUpdate`; the single PATCH answers with an HTML 404), together with both full listing descriptions.
 
 On 23 October 2026 the closing sentence of the full description and of the 1.4.1 release notes changed from "Try every Pro feature before you buy" to "Try more layers, emblems and quotes in the editor before you buy" (German accordingly): only the four editor features of `ProFeatures` can be tried; 2048 px, framing, finish, SVG and the wallpapers are simply behind Pro. The in-app Pro sheet (`EditorScreen.kt`) had the old claim ("Try everything before you buy") until 1.4.1 and says the same as the listing from 1.5.0 on.
+
+On 3 December 2026 the price rose from 2.99 € to 3.99 € (Mathis, ADR-0016 point 6 amended), the same as on the iPhone. Set through the API with `bin/release prices --apply` (Cockpit `bin/android/play`, `PATCH .../onetimeproducts/pro`: the lower-case route works, the camel-case one answers with the HTML 404 noted above), from the shared price rule for all of Mathis' Play apps: one price in the whole eurozone (before, Italy 3.09 €, Finland 3.19 €), the currency table for USD, GBP, CHF, CAD, AUD, SEK, NOK, DKK, JPY, PLN and CZK, about 40 % of Google's converted price in India and Indonesia, 55 % in Brazil and Türkiye, 70 % in Mexico, Google's conversion of the 3.35 € net price everywhere else. 171 of 174 countries changed; product ID, purchase option `buy` (legacy compatible) and the descriptions stayed, so buyers keep Pro. Read back the same day: DE, IT, FI 3.99 €, US 3.99 $, GB 3.49 £, CH 3.90 CHF, IN 159 ₹, BR 10.99 R$, TR 119.99 ₺, JP 650 ¥. Old and new price per country: `~/Work/Cockpit/log/play-prices/2026-12-03-mandala.txt`.
 
 Google Play lets you create in-app products only after a build that contains the billing permission has been uploaded (any testing track).
 

@@ -1,6 +1,6 @@
 # ADR-0016 · One line between free and Pro for Android and iPhone
 
-Status: accepted, 22 October 2026 (Mathis, [PLAN-5](../PLAN-5-one-pro-line.md), question by question). Amended the same day (Mathis): three free layers instead of two, and no limit on favourites; first in Android 1.4.1. Point 4 amended 12 November 2026 for the iPhone widgets (Mathis, PLAN-4 F7). Replaces the free part of ADR-0007 and point 1 of ADR-0014 ("Nothing free is taken away for Pro").
+Status: accepted, 22 October 2026 (Mathis, [PLAN-5](../PLAN-5-one-pro-line.md), question by question). Amended the same day (Mathis): three free layers instead of two, and no limit on favourites; first in Android 1.4.1. Point 4 amended 12 November 2026 for the iPhone widgets (Mathis, PLAN-4 F7). Point 6 amended 3 December 2026 (Mathis): Android at 3.99 €. Replaces the free part of ADR-0007 and point 1 of ADR-0014 ("Nothing free is taken away for Pro").
 
 ## Decision
 
