@@ -110,6 +110,10 @@ Mathis approved the screenshots on 28 November 2026 ("ok, passt alles", relayed 
 
 - The privacy page on tearoom.one must be online with the iPhone wording before the release.
 
+### App icon in iOS's dark home-screen style
+
+- Dark icon style: the icon has a dark background, left as is (Mathis, 5 December 2026). Mathis' other iPhone apps got a dark appearance with the motif on a transparent background (`app-release`, "App icon"); Dahlia's mandala fills the whole square on a nearly black ground, so its AppIcon and AppIconDebug keep the one image.
+
 ## Listing and App Store Connect answers for version 1.0 (prepared 26 November 2026)
 
 Prepared for PLAN-4 WP-13, text part only. Nothing of this is entered in App Store Connect yet; Mathis enters it (or gives an agent the OK to do it in Chrome). Screenshots follow in a separate step.
