@@ -107,11 +107,6 @@
     <string name="about_title">关于</string>
     <string name="about_close">关闭</string>
     <string name="about_version">版本 %1$s (%2$d)</string>
-    <string name="about_licence">许可</string>
-    <string name="about_free_software">Dahlia 是自由软件：你可以根据自由软件基金会发布的 GNU 通用公共许可证第 3 版的条款重新分发和/或修改它。本软件不提供任何担保。</string>
-    <string name="about_source_code">GitHub 上的源代码</string>
-    <string name="about_additional_permission">附加许可</string>
-    <string name="about_gpl_section_7">GPL 第 7 条</string>
     <string name="about_privacy">隐私</string>
     <string name="about_privacy_text">无需帐号，没有广告，没有跟踪。你的曼陀罗和设置都保存在你的设备上。</string>
     <string name="about_privacy_policy">隐私政策</string>

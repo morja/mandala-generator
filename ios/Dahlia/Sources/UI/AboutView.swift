@@ -1,25 +1,15 @@
 import SwiftUI
 
-/// About (Android's `AboutScreen`): name and version, the licence with the section 7 permission, the privacy
-/// policy and what the iPhone app is built with. Same texts as Android; the library list is the iOS one.
+/// About (Android's `AboutScreen`): name and version, the privacy policy and what the iPhone app is built with.
+/// Same texts as Android; the library list is the iOS one.
 struct AboutView: View {
     let close: @MainActor () -> Void
     @Environment(\.tokens) private var t
 
-    private static let sourceURL = "https://github.com/morja/mandala-generator"
-    private static let gplURL = "https://www.gnu.org/licenses/gpl-3.0.html"
     private static let apacheURL = "https://www.apache.org/licenses/LICENSE-2.0"
 
-    /// Same wording as the root README and ADR-0008.
-    private static let section7 =
-        "If you modify this Program, or any covered work, by linking or combining it with the Google Play Billing Library, "
-        + "the Google Play Core libraries (such as Google Play In-App Review) or with the system and platform libraries of Android, macOS or iOS (or modified versions of those libraries), "
-        + "containing parts covered by the terms of their own licences, the licensors of this Program grant you additional "
-        + "permission to convey the resulting work. You may also convey the Program through app stores (such as Google Play "
-        + "and the Apple App Store) whose terms of service add restrictions on use or copying."
-
     /// What the iPhone app is built with: the Kotlin runtime and kotlinx.serialization inside MandalaCore, and the save
-    /// icon. SwiftUI, StoreKit and the other system frameworks belong to iOS and are covered by the section 7 permission.
+    /// icon. SwiftUI, StoreKit and the other system frameworks belong to iOS and are not listed.
     private static let libraries = [
         ("Kotlin standard library and Kotlin/Native runtime", "Apache License 2.0"),
         ("kotlinx.serialization", "Apache License 2.0"),
@@ -40,17 +30,6 @@ struct AboutView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.xl) {
                 header
-                section(Texts.aboutLicence) {
-                    paragraph(verbatim: "Copyright © 2026 Mathis Koblin")
-                    paragraph(Texts.aboutFreeSoftware)
-                    link(Texts.aboutSourceCode, Self.sourceURL)
-                    link(verbatim: "GNU General Public License 3.0", Self.gplURL)
-                    // No summary beside the title: "Zusätzliche Erlaubnis" and "GPL Abschnitt 7" do not fit one line at 390 pt.
-                    ControlGroup(Texts.aboutAdditionalPermission) {
-                        Text(Texts.aboutGplSection7).textRole(.heading).foregroundStyle(t.text)
-                        Text(verbatim: Self.section7).textRole(.note).foregroundStyle(t.textMuted)
-                    }
-                }
                 section(Texts.aboutPrivacy) {
                     paragraph(Texts.aboutPrivacyText)
                     link(Texts.aboutPrivacyPolicy, privacyURL)
@@ -105,10 +84,6 @@ struct AboutView: View {
 
     private func paragraph(_ text: String) -> some View {
         Text(text).textRole(.body).foregroundStyle(t.text).fixedSize(horizontal: false, vertical: true)
-    }
-
-    private func paragraph(verbatim text: String) -> some View {
-        Text(verbatim: text).textRole(.body).foregroundStyle(t.text)
     }
 
     /// A text link in the accent colour; opens the browser.

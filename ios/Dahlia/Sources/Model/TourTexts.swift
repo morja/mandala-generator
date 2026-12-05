@@ -22,11 +22,6 @@ extension Texts {
 
     static let aboutTitle = tourText("about_title")
     static let aboutClose = tourText("about_close")
-    static let aboutLicence = tourText("about_licence")
-    static let aboutFreeSoftware = tourText("about_free_software")
-    static let aboutSourceCode = tourText("about_source_code")
-    static let aboutAdditionalPermission = tourText("about_additional_permission")
-    static let aboutGplSection7 = tourText("about_gpl_section_7")
     static let aboutPrivacy = tourText("about_privacy")
     static let aboutPrivacyText = tourText("about_privacy_text")
     static let aboutPrivacyPolicy = tourText("about_privacy_policy")

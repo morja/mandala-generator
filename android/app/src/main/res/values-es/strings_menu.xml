@@ -111,11 +111,6 @@
     <string name="about_title">Información</string>
     <string name="about_close">Cerrar</string>
     <string name="about_version">Versión %1$s (%2$d)</string>
-    <string name="about_licence">Licencia</string>
-    <string name="about_free_software">Dahlia es software libre: puedes redistribuirlo y/o modificarlo según los términos de la Licencia Pública General de GNU publicada por la Free Software Foundation, versión 3. Se ofrece sin ninguna garantía.</string>
-    <string name="about_source_code">Código fuente en GitHub</string>
-    <string name="about_additional_permission">Permiso adicional</string>
-    <string name="about_gpl_section_7">Sección 7 de la GPL</string>
     <string name="about_privacy">Privacidad</string>
     <string name="about_privacy_text">Sin cuenta, sin anuncios, sin seguimiento. Tus mandalas y ajustes se quedan en tu dispositivo.</string>
     <string name="about_privacy_policy">Política de privacidad</string>

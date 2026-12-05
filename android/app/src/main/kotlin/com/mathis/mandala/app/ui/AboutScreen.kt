@@ -40,18 +40,8 @@ import com.mathis.mandala.app.ui.theme.LocalTokens
 import com.mathis.mandala.app.ui.theme.Sizes
 import com.mathis.mandala.app.ui.theme.Spacing
 
-private const val SOURCE_URL = "https://github.com/morja/mandala-generator"
-private const val GPL_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
 private const val APACHE_URL = "https://www.apache.org/licenses/LICENSE-2.0"
 private const val ANDROID_SDK_TERMS_URL = "https://developer.android.com/studio/terms"
-
-/** Same wording as the root README and ADR-0008. */
-private const val SECTION_7_PERMISSION =
-    "If you modify this Program, or any covered work, by linking or combining it with the Google Play Billing Library, " +
-        "the Google Play Core libraries (such as Google Play In-App Review) or with the system and platform libraries of Android, macOS or iOS (or modified versions of those libraries), " +
-        "containing parts covered by the terms of their own licences, the licensors of this Program grant you additional " +
-        "permission to convey the resulting work. You may also convey the Program through app stores (such as Google Play " +
-        "and the Apple App Store) whose terms of service add restrictions on use or copying."
 
 private class Library(val name: String, val licence: String, val url: String)
 
@@ -70,7 +60,7 @@ private val LIBRARIES = listOf(
     ),
 )
 
-/** App name and version, the licence, the privacy policy and the licences of the bundled libraries. */
+/** App name and version, the privacy policy and the licences of the bundled libraries. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AboutScreen(onClose: () -> Unit) {
@@ -103,16 +93,6 @@ fun AboutScreen(onClose: () -> Unit) {
                     )
                     Text("Dahlia – Mandala Maker", style = MaterialTheme.typography.titleLarge)
                     Text(version, style = MaterialTheme.typography.bodyMedium, color = t.textMuted)
-                }
-
-                AboutSection(stringResource(R.string.about_licence)) {
-                    Paragraph("Copyright © 2026 Mathis Koblin")
-                    Paragraph(stringResource(R.string.about_free_software))
-                    LinkLine(stringResource(R.string.about_source_code), SOURCE_URL)
-                    LinkLine("GNU General Public License 3.0", GPL_URL)
-                    Group(stringResource(R.string.about_additional_permission), summary = stringResource(R.string.about_gpl_section_7)) {
-                        Paragraph(SECTION_7_PERMISSION, muted = true)
-                    }
                 }
 
                 AboutSection(stringResource(R.string.about_privacy)) {
