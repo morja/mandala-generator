@@ -6,6 +6,7 @@ Share images for Dahlia and the websites, and the record of what went out. The p
 
 | Folder or file | What |
 |---|---|
+| `share/iphone/` | iPhone launch, December 2026: `feed/en/<app>-iphone.jpg` (1080 × 1350) and `story/<en|de>/1-launch.jpg`, `2-feature.jpg`, `3-link.jpg` (1080 × 1920) with `00-overview.jpg`. Made from the marketing repository (`~/Work/Projects/misc/marketing/launch-iphone/`, plan `docs/MKT-1-iphone-launch.md`); re-render there with `render-share-images.sh`. |
 | `share/default/stories/<date-time>/story-<n>-en/` | Ready-made story sequences, one folder per run (newest date = latest), five images numbered in posting order, plus `00-overview.jpg`. **Start here when posting a story.** |
 | `share/default/portrait/`, `square/`, `landscape/` | Single images for chats and feeds (A, D, C and F variants) |
 | `share/sites/` | Feed cards for the websites (Mother Meera, Advaita Hub) |
