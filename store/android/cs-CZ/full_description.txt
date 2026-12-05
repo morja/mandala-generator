@@ -13,5 +13,3 @@ Aplikace je zdarma: všechny styly a palety, všechny efekty, tři vrstvy, neome
 Žádný účet, žádné reklamy, žádné sledování. Vaše mandaly zůstávají na vašem zařízení.
 
 Návod a časté dotazy (v angličtině): https://www.tearoom.one/en/apps/dahlia/help
-
-Dahlia je open source pod licencí GNU GPL 3.0: https://github.com/morja/mandala-generator

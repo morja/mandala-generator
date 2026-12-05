@@ -13,5 +13,3 @@ De app is gratis: elke stijl en elk palet, alle effecten, drie lagen, zoveel fav
 Geen account, geen advertenties, geen tracking. Je mandala's blijven op je apparaat.
 
 Handleiding en veelgestelde vragen (in het Engels): https://www.tearoom.one/en/apps/dahlia/help
-
-Dahlia is open source onder de GNU GPL 3.0: https://github.com/morja/mandala-generator

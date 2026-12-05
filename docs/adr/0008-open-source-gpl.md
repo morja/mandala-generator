@@ -2,6 +2,8 @@
 
 Status: accepted, 20 October 2026 (Mathis' decision)
 
+Replaced by [ADR-0023](0023-private-repository.md) from the day the repository is switched to private (decision of 5 December 2026); until then this ADR describes the published state.
+
 ## Decision
 
 - The Android app (this repository) and the macOS app (`morja/mandala-generator`) are open source under the **GNU General Public License, version 3** (`LICENSE`), with the additional permission below.

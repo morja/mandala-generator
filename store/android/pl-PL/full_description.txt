@@ -13,5 +13,3 @@ Aplikacja jest darmowa: wszystkie style i palety, wszystkie efekty, trzy warstwy
 Bez konta, bez reklam, bez śledzenia. Twoje mandale pozostają na Twoim urządzeniu.
 
 Przewodnik i najczęstsze pytania (po angielsku): https://www.tearoom.one/en/apps/dahlia/help
-
-Dahlia jest projektem open source na licencji GNU GPL 3.0: https://github.com/morja/mandala-generator

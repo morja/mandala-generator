@@ -13,5 +13,3 @@ Uygulama ücretsizdir: tüm stiller ve paletler, tüm efektler, üç katman, ist
 Hesap gerekmez, reklam yoktur, takip yapılmaz. Mandalalarınız cihazınızda güvende kalır.
 
 Kılavuz ve sık sorulan sorular (İngilizce): https://www.tearoom.one/en/apps/dahlia/help
-
-Dahlia, GNU GPL 3.0 lisansı altında açık kaynaktır: https://github.com/morja/mandala-generator

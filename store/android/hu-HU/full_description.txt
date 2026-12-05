@@ -13,5 +13,3 @@ Az alkalmazás ingyenes: minden stílus és paletta, minden effekt, három réte
 Nincs szükség fiókra, nincsenek hirdetések, nincs követés. Mandaláid az eszközödön maradnak.
 
 Útmutató és gyakori kérdések (angolul): https://www.tearoom.one/en/apps/dahlia/help
-
-A Dahlia nyílt forráskódú a GNU GPL 3.0 licenc alatt: https://github.com/morja/mandala-generator

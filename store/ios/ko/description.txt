@@ -15,5 +15,3 @@ Dahlia는 만다라 제작 앱입니다. 수학적 곡선과 빛, 신성한 상�
 계정, 광고, 사용자 추적은 없습니다. 만다라는 내 iPhone 또는 iPad에만 저장됩니다.
 
 가이드 및 자주 묻는 질문(영어): https://www.tearoom.one/en/apps/dahlia/help
-
-Dahlia는 GNU GPL 3.0 라이선스에 따라 오픈 소스로 제공됩니다. https://github.com/morja/mandala-generator

@@ -13,5 +13,3 @@ Appen är gratis: alla stilar och paletter, alla effekter, tre lager, hur många
 Inget konto, inga annonser, ingen spårning. Dina mandalas stannar på din enhet.
 
 Guide och vanliga frågor (på engelska): https://www.tearoom.one/en/apps/dahlia/help
-
-Dahlia är öppen källkod under GNU GPL 3.0: https://github.com/morja/mandala-generator

@@ -13,5 +13,3 @@ Lưu mandala vào thư viện dưới dạng hình vuông, theo kích thước m
 Không yêu cầu tài khoản, không quảng cáo, không theo dõi. Mandala của bạn luôn được lưu trên thiết bị.
 
 Hướng dẫn và câu hỏi thường gặp (tiếng Anh): https://www.tearoom.one/en/apps/dahlia/help
-
-Dahlia là mã nguồn mở theo giấy phép GNU GPL 3.0: https://github.com/morja/mandala-generator

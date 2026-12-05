@@ -13,5 +13,3 @@ Sovellus on ilmainen: kaikki tyylit ja paletit, kaikki efektit, kolme kerrosta, 
 Ei tiliä, ei mainoksia, ei seurantaa. Mandalasi pysyvät laitteellasi.
 
 Opas ja usein kysytyt kysymykset (englanniksi): https://www.tearoom.one/en/apps/dahlia/help
-
-Dahlia on avoimen lähdekoodin ohjelmisto GNU GPL 3.0 -lisenssillä: https://github.com/morja/mandala-generator

@@ -15,5 +15,3 @@ L'app è gratuita: tutti gli stili e le palette, tutti gli effetti, tre livelli,
 Nessun account, nessuna pubblicità, nessun tracciamento. I tuoi mandala restano sul tuo iPhone o iPad.
 
 Guida e domande frequenti (in inglese): https://www.tearoom.one/en/apps/dahlia/help
-
-Dahlia è open source sotto licenza GNU GPL 3.0: https://github.com/morja/mandala-generator

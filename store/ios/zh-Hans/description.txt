@@ -15,5 +15,3 @@ Dahlia 是一款曼陀罗制作应用，它能根据数学曲线、光影和神�
 无需注册账号，无广告，无跟踪。你的曼陀罗作品仅保存在你的 iPhone 或 iPad 上。
 
 使用指南与常见问题（英文）：https://www.tearoom.one/en/apps/dahlia/help
-
-Dahlia 基于 GNU GPL 3.0 开源协议：https://github.com/morja/mandala-generator

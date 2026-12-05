@@ -13,5 +13,3 @@ Aplikasi ini gratis: semua gaya dan palet, semua efek, tiga lapisan, favorit seb
 Tidak perlu akun, tanpa iklan, tanpa pelacakan. Mandala Anda tetap tersimpan di perangkat Anda.
 
 Panduan dan pertanyaan umum (dalam bahasa Inggris): https://www.tearoom.one/en/apps/dahlia/help
-
-Dahlia adalah aplikasi sumber terbuka di bawah lisensi GNU GPL 3.0: https://github.com/morja/mandala-generator

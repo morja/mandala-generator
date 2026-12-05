@@ -13,5 +13,3 @@ Dahlia は、数学的な曲線、光、神聖なシンボルから輝くマン�
 アカウント登録、広告、トラッキングは一切ありません。作成したマンダラはすべてデバイス内に保存されます。
 
 ガイドとよくある質問（英語）：https://www.tearoom.one/en/apps/dahlia/help
-
-Dahlia は GNU GPL 3.0 ライセンスの下でオープンソースとして公開されています：https://github.com/morja/mandala-generator

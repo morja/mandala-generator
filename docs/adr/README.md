@@ -13,8 +13,8 @@ ADR-0001 to ADR-0008 were written for the Android repository before both apps mo
 | [0005](0005-android-app-shell.md) | Android app shell: one screen, ViewModel, gallery export | accepted |
 | [0006](0006-design-v1.md) | Design v1: warm neutrals around the mandala, one amber accent | accepted |
 | [0007](0007-free-and-pro.md) | Free app with a one-time Pro unlock; public-domain quotes only | accepted, free part replaced by ADR-0016 |
-| [0008](0008-open-source-gpl.md) | Both apps open source under GPL-3.0, sold as store builds | accepted |
-| [0009](0009-one-public-repository.md) | One public repository for both apps | accepted |
+| [0008](0008-open-source-gpl.md) | Both apps open source under GPL-3.0, sold as store builds | accepted; replaced by 0023 once the repository is private |
+| [0009](0009-one-public-repository.md) | One public repository for both apps | accepted; replaced by 0023 once the repository is private |
 | [0010](0010-export-formats-and-framing.md) | Export formats and framing: portrait images with the mandala placed by hand | accepted |
 | [0011](0011-layer-positions.md) | Layer positions: each layer and the emblem placed on their own | accepted |
 | [0012](0012-app-name-dahlia.md) | App name: Dahlia – Mandala Maker | accepted |
@@ -28,3 +28,4 @@ ADR-0001 to ADR-0008 were written for the Android repository before both apps mo
 | [0020](0020-home-screen-widget.md) | Home screen widget "Mandala of the day" | accepted |
 | [0021](0021-own-palettes.md) | Own palettes on Android | accepted |
 | [0022](0022-shared-billing-library.md) | Pro purchase through the shared tearoom-android-kit | accepted |
+| [0023](0023-private-repository.md) | The repository becomes private; the apps stay available as ready builds | accepted |
