@@ -6,7 +6,7 @@ Session: Android large text · 13 November 2026
 
 Kurz: Die Tab-Leiste des Editors und die Aktionszeile im Tab „Ebenen“ passen jetzt bei jeder Schriftgröße in die Breite, ohne seitliches Scrollen und ohne abgeschnittene oder umbrechende Wörter. Beide folgen derselben Regel wie das iPhone (IOS-5 Befund 8): Alle Beschriftungen einer Zeile haben dieselbe Schriftrolle; passt eine nicht, nehmen alle zusammen die nächstkleinere Rolle, und bei sehr großer Schrift werden sie gemeinsam kleiner. Nebenbei behoben: Die Ebenenzeile darüber verlor bei großer Schrift den Namen des Stils und den Prozentwert. Geprüft auf dem Emulator `Api34` mit 360 und 411 dp Breite, Schrift 1,0, 1,3 und 2,0 (die größte Stufe von Android 14), Deutsch, Russisch und Englisch, hell und dunkel; dazu Französisch, Spanisch, Portugiesisch, Italienisch, Japanisch, Koreanisch und Chinesisch bei 360 dp mit Schrift 1,3 und 2,0.
 
-Bilder: `/Users/mathis/Work/Projects/apps/mandala-generator/docs/qa/shots/android-large-text-2026-11-13/` (`before-…` vom Stand vor der Änderung, `after-…` danach; Name: Breite, Sprache, Schrift, Thema).
+Bilder: `~/Work/Projects/apps/mandala-generator/docs/qa/shots/android-large-text-2026-11-13/` (`before-…` vom Stand vor der Änderung, `after-…` danach; Name: Breite, Sprache, Schrift, Thema).
 
 ### Vorher
 

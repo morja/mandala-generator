@@ -23,5 +23,5 @@ Status: accepted, 20 October 2026 (Mathis' decision; plan in [PLAN-1](../PLAN-1-
 - ADR-0001 to ADR-0008 keep their text; their paths are relative to `android/`.
 - The release workflow runs in `mac/`. Android releases go through Google Play, not GitHub releases.
 - The pre-commit hook runs the check of each platform whose files are staged (`android/scripts/check`, `swift build` in `mac/`).
-- Local checkout: `/Users/mathis/Work/Projects/Mandala-Generator/mandala-generator`; files that belong to the project but not into git (`generated/`, `samples/`) stay next to it in `Mandala-Generator/`.
+- Local checkout: `~/Work/Projects/Mandala-Generator/mandala-generator`; files that belong to the project but not into git (`generated/`, `samples/`) stay next to it in `Mandala-Generator/`.
 - `git log` on a folder starts at the move commit; `--follow` and `blame` see across it.

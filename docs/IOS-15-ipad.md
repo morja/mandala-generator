@@ -6,7 +6,7 @@ Session: IOS-15 iPad full screen · 28 November 2026
 
 Kurz: Die iPhone-App läuft jetzt auch auf dem iPad im ganzen Fenster, mit Androids Tablet-Aufteilung: ab 600 Punkten Fensterbreite das Bild links und die Bedienung in einer Spalte rechts. Darunter (schmales Fenster in Split View oder Slide Over) bleibt die iPhone-Ansicht. Geprüft im Simulator auf dem iPad Pro 13 Zoll, hoch und quer, Englisch und Deutsch, dunkel; auf dem iPhone 15 nachgeprüft, dass sich dort nichts ändert. Mathis hat die Ansicht am 28. November freigegeben, das Hochformat bleibt wie unter Android (F1 a).
 
-Bilder: `/Users/mathis/Work/Projects/apps/mandala-generator/docs/qa/shots/ipad-2026-11-28/`
+Bilder: `~/Work/Projects/apps/mandala-generator/docs/qa/shots/ipad-2026-11-28/`
 
 ### Befunde
 

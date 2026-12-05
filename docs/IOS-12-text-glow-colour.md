@@ -6,7 +6,7 @@ Session: iPhone text and glow colour (DM-24 A2), QA-10 items 4 and 7 · 13 Novem
 
 Kurz: Das Text-Tab des iPhones hat jetzt die Farbgruppe aus DM-24 A2 wie Android (QA-12): zwei Punkte im Kopf, Schalter Text | Leuchten, Bildfarben plus Weiß, „Hervorheben“, das Blatt „Weitere Farben“ mit Feld, Farbtonstreifen, Vorher/Nachher und kleinem Live-Bild beim Ziehen, und die eingeklappten Feinregler. Alle Regeln kommen aus dem geteilten `TextColours` über die neue Fassade `IosTextColours`; Swift rechnet keine Farbe selbst. Dazu zwei Punkte aus QA-10: Tippen im Text-Tab (Punkt 4) und Doppeltipp auf Reglern (Punkt 7). Geprüft im Simulator auf dem iPhone SE (3. Generation, kleinstes unterstütztes Gerät) und dem iPhone 18 Pro Max, dunkel und hell, Englisch und Deutsch, mit Mathis' Kabir-Datei und Start-Favorit 2.
 
-Bilder: `/Users/mathis/Work/Projects/apps/mandala-generator/docs/qa/shots/ios-text-glow-2026-11-13/` (vom Git ignoriert).
+Bilder: `~/Work/Projects/apps/mandala-generator/docs/qa/shots/ios-text-glow-2026-11-13/` (vom Git ignoriert).
 
 ### Befunde
 

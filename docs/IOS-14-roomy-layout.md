@@ -6,7 +6,7 @@ Session: IOS-14 iPhone as roomy as Android · 28 November 2026
 
 Kurz: Das iPhone hat jetzt dieselben Größen wie die Android-App auf einem gleich breiten Handy. Gemessen wurde in den Bildschirmfotos, mit beiden Bildschirmen auf dieselbe Breite gebracht: Das Galaxy S23 und das iPhone 15 sind etwa gleich breit (64,5 und 65,1 mm), ein iPhone-Punkt ist also etwas kleiner als ein Android-dp. Texte, Symbole, Zeilen und Kacheln liegen jetzt innerhalb von etwa 3 % der Android-App. Mathis hat die Größen in drei Runden geprüft und am 28. November freigegeben.
 
-Bilder: `/Users/mathis/Work/Projects/apps/mandala-generator/docs/qa/shots/compare-2026-11-26/after/` (Android, iPhone vorher, iPhone nachher; `main-menu-3.png`, `dahlia-submenu-3.png`, `editor-3.png`, `top-bar-4.png`, dazu `iphone17e-de.png` und `iphone17e-ru.png`)
+Bilder: `~/Work/Projects/apps/mandala-generator/docs/qa/shots/compare-2026-11-26/after/` (Android, iPhone vorher, iPhone nachher; `main-menu-3.png`, `dahlia-submenu-3.png`, `editor-3.png`, `top-bar-4.png`, dazu `iphone17e-de.png` und `iphone17e-ru.png`)
 
 ### Befunde
 

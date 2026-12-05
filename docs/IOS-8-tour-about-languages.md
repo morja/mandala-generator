@@ -34,7 +34,7 @@ What WP-12 of [PLAN-4](PLAN-4-iphone-app.md) built on top of [IOS-6](IOS-6-favou
 
 ### Language pass (all ten languages, iPhone 17e, 390 pt, dark)
 
-Screens: the five tabs (Layers, Scene, Emblem, Text, Draw), favourites sheet, save sheet, menu, More page, Dahlia page, About, and all eight tour cards, in English, German, Spanish, French, Italian, Portuguese (Brazil), Russian, Japanese, Korean and Chinese (Simplified). English and German additionally in light and on the iPhone 18 Pro Max (dark and light). Screenshots: `/Users/mathis/Work/Projects/apps/mandala-generator/docs/qa/shots/ios-wp12-2026-11-12/` (named `<language>-<dark|light>-<17e|max>-<screen>.png`; `tour1` to `tour8`, `tab-*`, `sheet-*`).
+Screens: the five tabs (Layers, Scene, Emblem, Text, Draw), favourites sheet, save sheet, menu, More page, Dahlia page, About, and all eight tour cards, in English, German, Spanish, French, Italian, Portuguese (Brazil), Russian, Japanese, Korean and Chinese (Simplified). English and German additionally in light and on the iPhone 18 Pro Max (dark and light). Screenshots: `~/Work/Projects/apps/mandala-generator/docs/qa/shots/ios-wp12-2026-11-12/` (named `<language>-<dark|light>-<17e|max>-<screen>.png`; `tour1` to `tour8`, `tab-*`, `sheet-*`).
 
 Findings, by language (numbers are for this report):
 

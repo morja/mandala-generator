@@ -6,7 +6,7 @@ Session: QA-13 Android colour sheet and text shadow · 13 November 2026
 
 Kurz: Android übernimmt die zwei Verbesserungen aus IOS-12 (Mathis' Antwort „Ja, übernehmen“ auf IOS-12 F2): Das Farbblatt schließt sich, sobald ein anderes Mandala kommt, und „Abbrechen“ und „Fertig“ stehen im Kopf des Blatts. Dazu hat der Textschatten unter „Schatten“ drei neue Regler, Winkel, Abstand und Weichheit (Vorschlag a). Sie schreiben in die Felder des Mac (`shadowOffsetX`, `shadowOffsetY`, `shadowBlur`), die Regeln stehen im geteilten Modul `android/editing` (`TextShadow`), damit das iPhone sie später übernehmen kann. Geprüft auf dem Emulator mit 360 dp Breite, Deutsch, Schrift 1,0 und 1,3; Fast-Build auf dem Galaxy S23 installiert.
 
-Bilder: `/Users/mathis/Work/Projects/apps/mandala-generator/docs/qa/shots/android-sheet-shadow-2026-11-13/`
+Bilder: `~/Work/Projects/apps/mandala-generator/docs/qa/shots/android-sheet-shadow-2026-11-13/`
 
 ### Befunde
 

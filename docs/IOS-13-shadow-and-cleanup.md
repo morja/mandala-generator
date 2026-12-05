@@ -6,7 +6,7 @@ Session: IOS-13 iPhone shadow sliders and cleanup · 13 November 2026
 
 Kurz: Das iPhone hat jetzt die drei Schattenregler aus QA-13, eine Tour ohne feste Wartezeiten, die Dankesmeldung nach dem Kauf erst nach dem Pro-Blatt, den Knopf „Wallpaper“ neben Speichern, das Wachsen des Bildes beim Herunterziehen und Kauf-Tests, die zehnmal hintereinander grün laufen. Beim Videoexport ist gemessen, wohin die Zeit geht: fast nur ins Rendern im gemeinsamen Kern. Geprüft im Simulator auf dem iPhone SE (3. Generation, kleinstes unterstütztes Gerät) und dem iPhone 18 Pro Max, dunkel und hell, Englisch und Deutsch.
 
-Bilder: `/Users/mathis/Work/Projects/apps/mandala-generator/docs/qa/shots/ios-cleanup-2026-11-13/`
+Bilder: `~/Work/Projects/apps/mandala-generator/docs/qa/shots/ios-cleanup-2026-11-13/`
 
 ### Befunde
 

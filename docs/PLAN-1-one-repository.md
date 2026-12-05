@@ -46,7 +46,7 @@ AGENTS.md, CLAUDE.md     repository-wide rules; CLAUDE.md is "@AGENTS.md"
 
 No rewrite of either history. Both keep their commit hashes, so the Mac tags, releases and every public commit link (for example `morja/mandala-generator 4492043` in POC-1) stay valid, and nothing needs a force push.
 
-1. Fresh clones in a new folder (default `/Users/mathis/Work/Projects/mandala-generator`), so the existing checkouts, worktrees and the other session are not touched.
+1. Fresh clones in a new folder (default `~/Work/Projects/mandala-generator`), so the existing checkouts, worktrees and the other session are not touched.
 2. Mac clone: one commit "Move the macOS app into mac/" (`git mv` of all tracked files except `LICENSE` and `.github/`).
 3. Android clone: one commit "Move the Android app into android/" (`git mv` into `android/`, `docs/` stays at the root, `LICENSE` stays at the root).
 4. In the Mac clone: `git fetch <android clone> main` and `git merge --allow-unrelated-histories FETCH_HEAD`. No conflicts expected: the only path both sides have at the root is `LICENSE`, with identical content.
@@ -80,7 +80,7 @@ Not in this move: an Android CI workflow, and moving the Mac app's local `.claud
 
 ## Local setup afterwards
 
-- New checkout at `/Users/mathis/Work/Projects/mandala-generator`, with `git config core.hooksPath .githooks`.
+- New checkout at `~/Work/Projects/mandala-generator`, with `git config core.hooksPath .githooks`.
 - Claude Code memory lives per folder: copy `~/.claude/projects/-Users-mathis-Work-Projects-mandala-app/memory/` to the new folder's project entry.
 - The old checkouts stay until Mathis deletes them; the Android Studio project is opened from `android/`.
 
@@ -115,11 +115,11 @@ After the push and a working check: **archive `morja/mandala-generator-android`,
 4. `docs/` at the root for both apps (recommended), or under `android/`?
 5. The old quote collection in the Android history: accept (recommended, already public in the Mac repository), or rewrite the Android history before the merge (breaks open Android branches)?
 6. Mac `feature/white-bg`: push it along as a branch, keep it only locally, or drop it?
-7. Local folder `/Users/mathis/Work/Projects/mandala-generator` for the new checkout?
+7. Local folder `~/Work/Projects/mandala-generator` for the new checkout?
 8. Old Android repository: archive privately (recommended), with or without a pointer commit?
 9. Repository description, for example "Mandala generator for macOS and Android"?
 10. Pre-commit hook: also `swift build` for commits that touch `mac/`?
 
 ## Decisions (Mathis, 20 October 2026)
 
-All recommendations above, with these details: `feature/white-bg` stays only in the local Mac checkout; the old Android repository is **deleted** instead of archived (its whole history is in the shared repository); the new checkout is `/Users/mathis/Work/Projects/Mandala-Generator/mandala-generator`, next to the project files that stay out of git (`generated/`, `samples/`); the hook also runs `swift build` for changes in `mac/`.
+All recommendations above, with these details: `feature/white-bg` stays only in the local Mac checkout; the old Android repository is **deleted** instead of archived (its whole history is in the shared repository); the new checkout is `~/Work/Projects/Mandala-Generator/mandala-generator`, next to the project files that stay out of git (`generated/`, `samples/`); the hook also runs `swift build` for changes in `mac/`.

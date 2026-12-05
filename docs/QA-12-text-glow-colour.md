@@ -6,7 +6,7 @@ Session: DM-24 A2 text and glow colour, build · 13 November 2026
 
 Kurz: Der Text hat jetzt zwei Farben, „Text“ und „Leuchten“ (Glow). Die Leuchtfarbe steht anfangs auf „Wie der Text“, deshalb sehen alle gespeicherten Favoriten und Mac-Dateien genau wie vorher aus: 1 416 Render-Hashes vor und nach der Änderung sind identisch. Das Text-Tab zeigt die Farbgruppe wie im Mock: zwei Punkte, Schalter Text | Leuchten, Bildfarben plus Weiß, „Hervorheben“ (Stand out), „Weitere Farben“ mit Farbblatt und die eingeklappten Feinregler. Auf dem Emulator geprüft; auf dem Galaxy S23 nicht installiert, weil es nicht per adb verbunden war.
 
-Bilder: `/Users/mathis/Work/Projects/apps/mandala-generator/docs/qa/shots/text-glow-2026-11-13/` (vom Git ignoriert).
+Bilder: `~/Work/Projects/apps/mandala-generator/docs/qa/shots/text-glow-2026-11-13/` (vom Git ignoriert).
 
 ### Befunde
 
