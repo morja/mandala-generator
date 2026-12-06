@@ -19,8 +19,12 @@ rm -rf "$ref"
     -cp "cli/build/install/mandala/lib/*:cli/build/classes/kotlin/test" \
     com.mathis.mandala.cli.ParityReference "$ref")
 
-# The parity test in the simulator (xcodebuild passes TEST_RUNNER_ variables on to the test process).
-xcrun simctl boot "$sim" 2>/dev/null || true
+# The parity test in the simulator (xcodebuild passes TEST_RUNNER_ variables on to the test process). The
+# simulator runs with a window (simulator.sh); one this script booted is shut down again, also on failure.
+. "$here/scripts/simulator.sh"
+trap sim_stop_if_started EXIT
+trap 'exit 130' INT TERM
+sim_start "$sim"
 report="$here/build/parity-report.txt"
 text_report="$here/build/parity-text-report.txt"
 text_pictures="$here/build/parity-text-pictures"
@@ -29,7 +33,8 @@ mkdir -p "$text_pictures"
 TEST_RUNNER_PARITY_REFERENCE="$ref" TEST_RUNNER_PARITY_REPORT="$report" \
 TEST_RUNNER_PARITY_TEXT_REPORT="$text_report" TEST_RUNNER_PARITY_TEXT_PICTURES="$text_pictures" \
 xcodebuild -project "$here/Dahlia/Dahlia.xcodeproj" -scheme Dahlia -configuration Debug \
-    -destination "platform=iOS Simulator,name=$sim" -derivedDataPath "$here/build/dd" -quiet test-without-building
+    -destination "id=$sim_udid" -derivedDataPath "$here/build/dd" -quiet test-without-building
+sim_stop_if_started
 grep -E "PARITY (total|.*psnr)" "$report" || true
 cat "$text_report" 2>/dev/null || true
 

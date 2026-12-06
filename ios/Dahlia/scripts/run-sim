@@ -1,13 +1,27 @@
 #!/bin/sh
 # Builds the Debug app for a simulator, installs and starts it.
 # Usage: run-sim [simulator name, default "iPhone 17"] [app arguments, e.g. -lightTheme YES]
+# The simulator runs with a window (../../scripts/simulator.sh) and stays up for use afterwards; the commands to
+# shut it down are printed when this script booted it.
 set -eu
 here="$(cd "$(dirname "$0")/.." && pwd)"
 sim="${1:-iPhone 17}"
 [ $# -gt 0 ] && shift
+. "$here/../scripts/simulator.sh"
 "$here/scripts/generate"
 xcodebuild -project "$here/Dahlia.xcodeproj" -scheme Dahlia -configuration Debug \
     -destination "platform=iOS Simulator,name=$sim" -derivedDataPath "$here/../build/dd" -quiet build
-xcrun simctl boot "$sim" 2>/dev/null || true
-xcrun simctl install "$sim" "$here/../build/dd/Build/Products/Debug-iphonesimulator/Dahlia.app"
-xcrun simctl launch --terminate-running-process "$sim" one.tearoom.mandala.debug "$@"
+
+# A failed start shuts down again what it booted; a good one leaves the simulator up.
+trap sim_stop_if_started EXIT
+trap 'exit 130' INT TERM
+sim_start "$sim"
+xcrun simctl install "$sim_udid" "$here/../build/dd/Build/Products/Debug-iphonesimulator/Dahlia.app"
+xcrun simctl launch --terminate-running-process "$sim_udid" one.tearoom.mandala.debug "$@"
+trap - EXIT INT TERM
+if [ "$sim_started" -eq 1 ]; then
+    echo "Booted $sim for this run. When done:"
+    echo "  xcrun simctl shutdown $sim_udid"
+    [ "$sim_opened_hub" -eq 1 ] && echo "  osascript -e 'quit app \"DeviceHub\"'"
+fi
+exit 0
