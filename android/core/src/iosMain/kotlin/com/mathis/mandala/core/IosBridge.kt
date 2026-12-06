@@ -156,8 +156,10 @@ object IosBridge {
     fun image8(rgba: NSData, size: Int): Image8 {
         val out = Image8(size, size, Encoding.SRGB)
         val n = size * size
-        val src = ByteArray(n * 4)
-        if (rgba.length.toInt() >= src.size) src.usePinned { platform.posix.memcpy(it.addressOf(0), rgba.bytes, src.size.toULong()) }
+        // Read straight from Swift's buffer: a Kotlin copy of it would add as much again (about 90 MB at a
+        // 4779 px square, REV-6 finding 37). A buffer that is too short leaves the picture black, as before.
+        if (rgba.length.toLong() < n.toLong() * 4) return out
+        val src = rgba.bytes!!.reinterpret<kotlinx.cinterop.ByteVar>()
         for (p in 0 until n) {
             out.data[p * 3] = src[p * 4]
             out.data[p * 3 + 1] = src[p * 4 + 1]

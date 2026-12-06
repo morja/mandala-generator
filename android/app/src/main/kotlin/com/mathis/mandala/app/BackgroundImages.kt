@@ -75,14 +75,25 @@ class AndroidImageLoader : ImageLoader {
         while (bounds.outWidth / (sample * 2) >= size && bounds.outHeight / (sample * 2) >= size) sample *= 2
         val decoded = BitmapFactory.decodeFile(path, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return null
         val scaled = Bitmap.createScaledBitmap(decoded, size, size, true)
-        val pixels = IntArray(size * size)
-        scaled.getPixels(pixels, 0, size, 0, 0, size, size)
+        // The source can go before the copy; createScaledBitmap hands back the same bitmap when no scaling is needed.
+        if (scaled !== decoded) decoded.recycle()
         val out = Image8(size, size, Encoding.SRGB)
-        for (p in pixels.indices) {
-            val c = pixels[p]
-            out.data[p * 3] = (c shr 16).toByte()
-            out.data[p * 3 + 1] = (c shr 8).toByte()
-            out.data[p * 3 + 2] = c.toByte()
+        try {
+            // Row by row: a full-size IntArray beside the bitmap and the result would add about 90 MB at the
+            // 4779 px square of a Pro portrait wallpaper (REV-6 finding 37).
+            val row = IntArray(size)
+            for (y in 0 until size) {
+                scaled.getPixels(row, 0, size, 0, y, size, 1)
+                val o = y * size * 3
+                for (x in 0 until size) {
+                    val c = row[x]
+                    out.data[o + x * 3] = (c shr 16).toByte()
+                    out.data[o + x * 3 + 1] = (c shr 8).toByte()
+                    out.data[o + x * 3 + 2] = c.toByte()
+                }
+            }
+        } finally {
+            scaled.recycle()
         }
         cached = Triple(url, size, out)
         return out
