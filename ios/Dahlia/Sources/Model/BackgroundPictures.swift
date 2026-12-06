@@ -42,15 +42,27 @@ enum BackgroundPictures {
 
     /// Deletes the pictures that neither the current settings, the favourites nor the history refer to any more
     /// (the rule is core's shared `BackgroundCleanup`). Called once at the start, off the main thread; a picture
-    /// picked meanwhile is newer than the start and stays.
+    /// picked meanwhile is newer than the start and stays. A stored file that exists but cannot be read (data
+    /// protection, a read error) stops the clean-up for this start; nothing is deleted then.
     static func removeUnused() {
         let startedAt = Int64(Date().timeIntervalSince1970 * 1000)
         let manager = FileManager.default
         guard let names = try? manager.contentsOfDirectory(atPath: folder.path), !names.isEmpty else { return }
-        func text(_ url: URL) -> String? { try? String(contentsOf: url, encoding: .utf8) }
+        var unreadable = false
+        // Nil for a missing file; an existing file that cannot be read marks the run as unreadable.
+        func text(_ url: URL) -> String? {
+            guard manager.fileExists(atPath: url.path) else { return nil }
+            do {
+                return try String(contentsOf: url, encoding: .utf8)
+            } catch {
+                unreadable = true
+                return nil
+            }
+        }
+        let settings = text(AppFiles.settings), favorites = text(AppFiles.favorites), history = text(HistoryStore.file)
         let unused = IosEditing.shared.unusedBackgroundPictures(
-            files: names, settings: text(AppFiles.settings), favorites: text(AppFiles.favorites),
-            history: text(HistoryStore.file), startedAtMillis: startedAt)
+            files: names, settings: settings, favorites: favorites, history: history,
+            startedAtMillis: startedAt, unreadable: unreadable)
         for name in unused { try? manager.removeItem(at: folder.appendingPathComponent(name)) }
     }
 

@@ -40,22 +40,31 @@ object BackgroundImages {
     /**
      * Deletes the pictures that neither the current settings, the favourites, the history nor the live
      * wallpaper refer to any more (the rule is the shared [BackgroundCleanup]). Called once at the start,
-     * off the main thread; a picture picked meanwhile is newer than the start and stays.
+     * off the main thread; a picture picked meanwhile is newer than the start and stays. A stored file that
+     * exists but cannot be read stops the clean-up for this start, quietly; nothing is deleted then.
      */
     fun removeUnused(context: Context) {
         val startedAt = System.currentTimeMillis()
         val dir = folder(context)
         val names = dir.list()?.toList() ?: return
         if (names.isEmpty()) return
-        fun text(name: String) = File(context.filesDir, name).takeIf { it.isFile }?.readText()
-        val unused = BackgroundCleanup.unusedFromStores(
-            files = names,
-            settings = listOf(text("last-settings.json"), text(LiveWallpaper.MANDALA_FILE)),
-            favorites = text("favorites.json"),
-            history = text("history.json"),
-            startedAtMillis = startedAt,
-        )
-        unused.forEach { File(dir, it).delete() }
+        var unreadable = false
+        // Null for a missing file; an existing file that cannot be read marks the run as unreadable.
+        fun text(name: String): String? {
+            val file = File(context.filesDir, name)
+            if (!file.exists()) return null
+            return try {
+                file.readText()
+            } catch (e: Exception) {
+                unreadable = true
+                null
+            }
+        }
+        val settings = listOf(text("last-settings.json"), text(LiveWallpaper.MANDALA_FILE))
+        val favorites = text("favorites.json")
+        val history = text("history.json")
+        val unused = BackgroundCleanup.unusedFromStores(names, settings, favorites, history, startedAt, unreadable)
+        unused.forEach { runCatching { File(dir, it).delete() } }
     }
 }
 

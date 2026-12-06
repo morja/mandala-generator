@@ -53,4 +53,12 @@ class BackgroundCleanupTest {
         val unused = BackgroundCleanup.unusedFromStores(files, listOf(null), favorites = "{ not json", history = null, startedAtMillis = 1_000)
         assertEquals(emptyList(), unused)
     }
+
+    @Test
+    fun aStoreThatExistsButCannotBeReadDeletesNothing() {
+        // The app could not read a file that is there (data protection, a read error): its text is null like a
+        // missing file's, so only the flag tells them apart.
+        val unused = BackgroundCleanup.unusedFromStores(files, listOf(null), favorites = null, history = null, startedAtMillis = 1_000, unreadable = true)
+        assertEquals(emptyList(), unused)
+    }
 }

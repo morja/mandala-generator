@@ -38,10 +38,11 @@ object BackgroundCleanup {
     }
 
     /**
-     * [unused] from the stored files' texts (null where a file does not exist): [settings] in the format of
-     * `last-settings.json` (the current settings, Android's live wallpaper), [favorites] as `favorites.json`,
-     * [history] as `history.json`. If any text cannot be read, nothing is deleted: an unreadable favourites
-     * file must not cost the user the pictures of every favourite.
+     * [unused] from the stored files' texts: [settings] in the format of `last-settings.json` (the current
+     * settings, Android's live wallpaper), [favorites] as `favorites.json`, [history] as `history.json`. A null
+     * text means the file does not exist; a file that exists but could not be read is reported by the app as
+     * [unreadable]. If any file is unreadable or any text cannot be decoded, nothing is deleted: an unreadable
+     * favourites file must not cost the user the pictures of every favourite.
      */
     fun unusedFromStores(
         files: List<String>,
@@ -49,7 +50,9 @@ object BackgroundCleanup {
         favorites: String?,
         history: String?,
         startedAtMillis: Long,
+        unreadable: Boolean = false,
     ): List<String> {
+        if (unreadable) return emptyList()
         val kept = try {
             settings.filterNotNull().map { SettingsJson.decode(it) } +
                 (favorites?.let { SettingsJson.decodeFavorites(it) } ?: emptyList<Favorite>()).map { it.parameters } +

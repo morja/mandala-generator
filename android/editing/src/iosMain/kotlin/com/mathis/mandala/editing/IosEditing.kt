@@ -180,10 +180,12 @@ object IosEditing {
 
     /**
      * The background pictures among [files] that nothing stored refers to any more ([BackgroundCleanup]);
-     * the texts are those of `last-settings.json`, `favorites.json` and `history.json`, null when absent.
+     * the texts are those of `last-settings.json`, `favorites.json` and `history.json`, null when absent;
+     * [unreadable] when one of them exists but could not be read, and then nothing is deleted.
      */
-    fun unusedBackgroundPictures(files: List<String>, settings: String?, favorites: String?, history: String?, startedAtMillis: Long): List<String> =
-        BackgroundCleanup.unusedFromStores(files, listOf(settings), favorites, history, startedAtMillis)
+    fun unusedBackgroundPictures(
+        files: List<String>, settings: String?, favorites: String?, history: String?, startedAtMillis: Long, unreadable: Boolean,
+    ): List<String> = BackgroundCleanup.unusedFromStores(files, listOf(settings), favorites, history, startedAtMillis, unreadable)
 
     fun withBackgroundRadial(params: MandalaParameters, radial: Boolean): MandalaParameters = params.updateBackground { it.copy(isRadial = radial) }
 
