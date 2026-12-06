@@ -147,6 +147,12 @@ class LiveWallpaperService : WallpaperService() {
         private var loadingVersion = -1L
         private var loading: Job? = null
         private var lastCheck = 0L
+        /** Whether this surface gives a hardware canvas; tried again after every surface change. */
+        private var hardwareCanvas = true
+        /** Reused by every frame's colour filter instead of new matrices and arrays each frame (REV-6 finding 37). */
+        private val colourMatrix = ColorMatrix()
+        private val stepMatrix = ColorMatrix()
+        private val hueValues = FloatArray(20)
 
         private val frame = object : Runnable {
             override fun run() {
@@ -176,6 +182,7 @@ class LiveWallpaperService : WallpaperService() {
 
         override fun onSurfaceChanged(holder: SurfaceHolder, format: Int, w: Int, h: Int) {
             super.onSurfaceChanged(holder, format, w, h)
+            hardwareCanvas = true
             if (w == width && h == height) return
             width = w
             height = h
@@ -249,17 +256,19 @@ class LiveWallpaperService : WallpaperService() {
                 }
                 lastCycle = now
             }
-            val canvas: Canvas = runCatching { holder.lockHardwareCanvas() }.getOrNull() ?: holder.lockCanvas() ?: return
+            val canvas: Canvas = lockCanvas(holder) ?: return
             try {
                 canvas.drawColor(Color.BLACK)
                 val current = shown ?: return
                 val seconds = now / 1000.0
                 val turn = ((seconds / TURN_SECONDS * 360) % 360).toFloat()
-                drawScene(canvas, current, turn, filter(seconds), 255)
+                // One filter for both scenes of a fade: they share the moment.
+                val colour = filter(seconds)
+                drawScene(canvas, current, turn, colour, 255)
                 val next = incoming
                 if (next != null) {
                     val t = ((now - fadeStart).toFloat() / FADE_MS).coerceIn(0f, 1f)
-                    drawScene(canvas, next, turn, filter(seconds), (t * 255).toInt())
+                    drawScene(canvas, next, turn, colour, (t * 255).toInt())
                     if (t >= 1f) {
                         shown = next
                         incoming = null
@@ -269,6 +278,21 @@ class LiveWallpaperService : WallpaperService() {
             } finally {
                 holder.unlockCanvasAndPost(canvas)
             }
+        }
+
+        /**
+         * The hardware canvas where the surface gives one, else the software canvas. A surface that refused
+         * the hardware canvas once is not asked again until it changes, so a frame does not throw each time.
+         */
+        private fun lockCanvas(holder: SurfaceHolder): Canvas? {
+            if (hardwareCanvas) {
+                try {
+                    holder.lockHardwareCanvas()?.let { return it }
+                } catch (e: Exception) {
+                    hardwareCanvas = false
+                }
+            }
+            return holder.lockCanvas()
         }
 
         /**
@@ -311,13 +335,18 @@ class LiveWallpaperService : WallpaperService() {
         /** Breathing: brightness up and down by about a tenth; colour drift: the hue turning slowly. */
         private fun filter(seconds: Double): ColorMatrixColorFilter? {
             if (!settings.breathing && !settings.colourDrift) return null
-            val m = ColorMatrix()
-            if (settings.colourDrift) m.postConcat(hueRotation((seconds / DRIFT_SECONDS * 2 * PI) % (2 * PI)))
+            // The same steps in the same order as before, on matrices kept between frames; the filter copies them.
+            colourMatrix.reset()
+            if (settings.colourDrift) {
+                stepMatrix.set(hueRotation((seconds / DRIFT_SECONDS * 2 * PI) % (2 * PI), hueValues))
+                colourMatrix.postConcat(stepMatrix)
+            }
             if (settings.breathing) {
                 val s = (1 + BREATH_DEPTH * sin(seconds / BREATH_SECONDS * 2 * PI)).toFloat()
-                m.postConcat(ColorMatrix().apply { setScale(s, s, s, 1f) })
+                stepMatrix.setScale(s, s, s, 1f)
+                colourMatrix.postConcat(stepMatrix)
             }
-            return ColorMatrixColorFilter(m)
+            return ColorMatrixColorFilter(colourMatrix)
         }
     }
 
@@ -437,21 +466,26 @@ class LiveWallpaperService : WallpaperService() {
             return bitmap
         }
 
-        /** A colour matrix turning the hue by `angle` radians, keeping the luma. */
-        fun hueRotation(angle: Double): ColorMatrix {
+        /** The values of a colour matrix turning the hue by `angle` radians, keeping the luma, written into `into`. */
+        fun hueRotation(angle: Double, into: FloatArray = FloatArray(20)): FloatArray {
             val c = cos(angle).toFloat()
             val s = sin(angle).toFloat()
             val lr = 0.213f
             val lg = 0.715f
             val lb = 0.072f
-            return ColorMatrix(
-                floatArrayOf(
-                    lr + c * (1 - lr) + s * -lr, lg + c * -lg + s * -lg, lb + c * -lb + s * (1 - lb), 0f, 0f,
-                    lr + c * -lr + s * 0.143f, lg + c * (1 - lg) + s * 0.14f, lb + c * -lb + s * -0.283f, 0f, 0f,
-                    lr + c * -lr + s * -(1 - lr), lg + c * -lg + s * lg, lb + c * (1 - lb) + s * lb, 0f, 0f,
-                    0f, 0f, 0f, 1f, 0f,
-                ),
-            )
+            // Row by row (red, green, blue, alpha), five values each; the offsets in the last column stay 0.
+            into.fill(0f)
+            into[0] = lr + c * (1 - lr) + s * -lr
+            into[1] = lg + c * -lg + s * -lg
+            into[2] = lb + c * -lb + s * (1 - lb)
+            into[5] = lr + c * -lr + s * 0.143f
+            into[6] = lg + c * (1 - lg) + s * 0.14f
+            into[7] = lb + c * -lb + s * -0.283f
+            into[10] = lr + c * -lr + s * -(1 - lr)
+            into[11] = lg + c * -lg + s * lg
+            into[12] = lb + c * (1 - lb) + s * lb
+            into[18] = 1f
+            return into
         }
     }
 }
