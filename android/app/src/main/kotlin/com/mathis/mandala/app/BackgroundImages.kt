@@ -8,14 +8,18 @@ import android.net.Uri
 import com.mathis.mandala.core.Encoding
 import com.mathis.mandala.core.Image8
 import com.mathis.mandala.core.ImageLoader
+import com.mathis.mandala.editing.BackgroundCleanup
 import java.io.File
 
 /**
  * Background pictures: a picked photo is copied into the app's files (at most [MAX_SIDE] pixels a
- * side) and referenced by a `file:` URL, like the macOS app stores its image path.
+ * side) and referenced by a `file:` URL, like the macOS app stores its image path. Each favourite and
+ * history entry keeps its own picture; [removeUnused] deletes the ones nothing refers to any more.
  */
 object BackgroundImages {
     private const val MAX_SIDE = 2048
+
+    private fun folder(context: Context) = File(context.filesDir, "backgrounds")
 
     /** Copies the picked picture and returns its `file:` URL. */
     fun import(context: Context, uri: Uri): String {
@@ -25,12 +29,33 @@ object BackgroundImages {
             if (side > MAX_SIDE) decoder.setTargetSampleSize((side + MAX_SIDE - 1) / MAX_SIDE)
             decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
         }
-        val dir = File(context.filesDir, "backgrounds").apply { mkdirs() }
-        // One picture at a time; a new name per pick so the settings change and the preview renders.
-        dir.listFiles()?.forEach { it.delete() }
+        val dir = folder(context).apply { mkdirs() }
+        // A new name per pick so the settings change and the preview renders. Older pictures stay: favourites
+        // and the history may still show them (REV-6 finding 17); removeUnused clears them at the next start.
         val file = File(dir, "background-${System.currentTimeMillis()}.jpg")
         file.outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.JPEG, 92, it)) { "Could not store the picture." } }
         return file.toURI().toString()
+    }
+
+    /**
+     * Deletes the pictures that neither the current settings, the favourites, the history nor the live
+     * wallpaper refer to any more (the rule is the shared [BackgroundCleanup]). Called once at the start,
+     * off the main thread; a picture picked meanwhile is newer than the start and stays.
+     */
+    fun removeUnused(context: Context) {
+        val startedAt = System.currentTimeMillis()
+        val dir = folder(context)
+        val names = dir.list()?.toList() ?: return
+        if (names.isEmpty()) return
+        fun text(name: String) = File(context.filesDir, name).takeIf { it.isFile }?.readText()
+        val unused = BackgroundCleanup.unusedFromStores(
+            files = names,
+            settings = listOf(text("last-settings.json"), text(LiveWallpaper.MANDALA_FILE)),
+            favorites = text("favorites.json"),
+            history = text("history.json"),
+            startedAtMillis = startedAt,
+        )
+        unused.forEach { File(dir, it).delete() }
     }
 }
 

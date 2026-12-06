@@ -93,6 +93,8 @@ final class EditorModel {
         // Saved settings, else the starter the icon was made from, else the first starter.
         params = SettingsStore.load() ?? Starters.firstMandala ?? Starters.all.first?.parameters ?? IosBridge.shared.decode(json: "{}")
         favorites = FavoritesStore.loadOrSeed()
+        // Background pictures that nothing stored refers to any more (REV-6 finding 17).
+        Task.detached(priority: .utility) { BackgroundPictures.removeUnused() }
         myPalettes = PalettesStore.load()
         fastPreview = UserDefaults.standard.object(forKey: Self.fastPreviewKey) as? Bool ?? true
         chipPreviews = UserDefaults.standard.object(forKey: Self.chipPreviewsKey) as? Bool ?? true

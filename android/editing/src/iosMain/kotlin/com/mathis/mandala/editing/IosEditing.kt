@@ -178,6 +178,13 @@ object IosEditing {
     fun withBackgroundPicture(params: MandalaParameters, url: String): MandalaParameters =
         params.updateBackground { it.copy(isEnabled = true, type = BaseLayerType.IMAGE, imageURL = url) }
 
+    /**
+     * The background pictures among [files] that nothing stored refers to any more ([BackgroundCleanup]);
+     * the texts are those of `last-settings.json`, `favorites.json` and `history.json`, null when absent.
+     */
+    fun unusedBackgroundPictures(files: List<String>, settings: String?, favorites: String?, history: String?, startedAtMillis: Long): List<String> =
+        BackgroundCleanup.unusedFromStores(files, listOf(settings), favorites, history, startedAtMillis)
+
     fun withBackgroundRadial(params: MandalaParameters, radial: Boolean): MandalaParameters = params.updateBackground { it.copy(isRadial = radial) }
 
     fun withColouredGrain(params: MandalaParameters, coloured: Boolean): MandalaParameters = params.updateBackground { it.copy(grainColored = coloured) }

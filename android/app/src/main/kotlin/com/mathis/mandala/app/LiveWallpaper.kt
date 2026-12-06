@@ -114,7 +114,10 @@ object LiveWallpaper {
         return min(w, h) to max(w, h)
     }
 
-    private fun mandalaFile(context: Context) = File(context.filesDir, "live-mandala.json")
+    /** The file of the live wallpaper's mandala, in the app's files. */
+    const val MANDALA_FILE = "live-mandala.json"
+
+    private fun mandalaFile(context: Context) = File(context.filesDir, MANDALA_FILE)
     private fun settingsFile(context: Context) = File(context.filesDir, "live-settings.txt")
 
     private const val BREATHING = "breathing"

@@ -578,6 +578,10 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     private var previewSaveJob: Job? = null
 
     init {
+        viewModelScope.launch(Dispatchers.IO) {
+            // Background pictures that nothing stored refers to any more (REV-6 finding 17).
+            runCatching { BackgroundImages.removeUnused(getApplication()) }
+        }
         viewModelScope.launch {
             // The preview from last time, while the first one is drawn after a start.
             val last = withContext(Dispatchers.IO) { previewStore.load(_params.value) }
