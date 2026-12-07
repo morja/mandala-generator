@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto Backup up to Android 11. The background photos stay out: favourites keep theirs on disk, and past
+     Android's 25 MB nothing at all is backed up any more (REV-6 F12). Restored favourites fall back to
+     their first background colour until a photo is picked again. Same rule as data_extraction_rules.xml. -->
+<full-backup-content>
+    <exclude domain="file" path="backgrounds/" />
+</full-backup-content>

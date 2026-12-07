@@ -92,11 +92,21 @@ object DailyWallpaper {
 
     /** Moves the turn on to the next favourite and remembers it; null when there is none. */
     fun advance(context: Context): Favorite? {
-        val favorites = FavoritesStore(File(context.filesDir, "favorites.json")).load()
-        val prefs = prefs(context)
-        val (favourite, nextTurn) = DailyTurn.turn(favorites, chosen(context), prefs.getInt(KEY_NEXT, 0)) ?: return null
-        prefs.edit().putInt(KEY_NEXT, nextTurn).putString(KEY_LAST_NAME, DailyTurn.displayName(favourite)).putString(KEY_LAST_ID, favourite.id).apply()
+        val (favourite, nextTurn) = upcoming(context) ?: return null
+        commit(context, favourite, nextTurn)
         return favourite
+    }
+
+    /** The favourite whose turn it is and the turn after it, without moving on; null when there is none. */
+    private fun upcoming(context: Context): Pair<Favorite, Int>? {
+        val favorites = FavoritesStore(File(context.filesDir, "favorites.json")).load()
+        return DailyTurn.turn(favorites, chosen(context), prefs(context).getInt(KEY_NEXT, 0))
+    }
+
+    /** Remembers [favourite] as the one set, for the menu and the widget, and moves the turn on. */
+    private fun commit(context: Context, favourite: Favorite, nextTurn: Int) {
+        prefs(context).edit().putInt(KEY_NEXT, nextTurn).putString(KEY_LAST_NAME, DailyTurn.displayName(favourite))
+            .putString(KEY_LAST_ID, favourite.id).apply()
     }
 
     /** Plans the next run for tomorrow morning (or this morning, before 4 o'clock). */
@@ -144,16 +154,31 @@ object DailyWallpaper {
     /**
      * Renders the next favourite and sets it as the pair; returns its name, or null when there is
      * nothing to set (no favourites, no Pro). Takes 10 to 20 seconds on a phone.
+     *
+     * The menu and the widget learn the new favourite only once it is set (REV-6, Codex 2). When it
+     * fails (out of memory, a storage error) the error goes on to the caller, the menu keeps the one
+     * still on the screen, and only the turn counter moves past it, so a favourite that never fits in
+     * memory does not keep the wallpaper on the same picture for good.
      */
     fun setNext(context: Context, threads: Int = Runtime.getRuntime().availableProcessors()): String? {
         if (!Pro.isUnlocked(context)) return null
-        val favourite = advance(context) ?: return null
+        val (favourite, nextTurn) = upcoming(context) ?: return null
+        try {
+            setFavourite(context, favourite, threads)
+        } catch (e: Throwable) {
+            prefs(context).edit().putInt(KEY_NEXT, nextTurn).apply()
+            throw e
+        }
+        commit(context, favourite, nextTurn)
+        return DailyTurn.displayName(favourite)
+    }
+
+    private fun setFavourite(context: Context, favourite: Favorite, threads: Int) {
         val params: MandalaParameters = favourite.parameters
-        val name = DailyTurn.displayName(favourite)
         if (LiveWallpaper.isActive(context)) {
             // The live wallpaper fades over to the next favourite itself; a still image would replace it.
             LiveWallpaper.setMandala(context, params)
-            return name
+            return
         }
         val choice = SaveChoiceStore(context).load()
         val (short, long) = screenSize(context)
@@ -169,7 +194,20 @@ object DailyWallpaper {
         ).image
         val home = Finish(brightness = choice.homeBrightness).apply(lock, threads)
         Wallpapers.setPair(context, lock, home)
-        return name
+    }
+
+    /**
+     * One morning's work in the job: the step (set the wallpaper or move the widget on), then the widgets.
+     * Only a step that succeeded marks the morning as done; a failed one leaves it open, so a restart of
+     * the job the same morning tries again, and otherwise tomorrow's run does. No retry is planned here:
+     * a failure is not worth a loop on the battery (PERF-1). Returns whether the step succeeded.
+     */
+    internal fun runMorning(step: () -> Unit, markRan: () -> Unit, refreshWidgets: () -> Unit): Boolean {
+        val ok = runCatching(step).isSuccess
+        if (ok) markRan()
+        // The widgets are drawn in a job of their own, each on its own.
+        runCatching(refreshWidgets)
+        return ok
     }
 
     private fun screenSize(context: Context): Pair<Int, Int> {
@@ -217,10 +255,11 @@ class DailyWallpaperJob : JobService() {
             val app = applicationContext
             // A retry after this morning's run already finished only plans tomorrow.
             if (!DailyWallpaper.ranThisMorning(app)) {
-                runCatching { if (wallpaper) DailyWallpaper.setNext(app) else DailyWallpaper.advance(app) }
-                DailyWallpaper.markRan(app)
-                // The widgets are drawn in a job of their own, each on its own.
-                runCatching { MandalaWidget.refresh(app) }
+                DailyWallpaper.runMorning(
+                    step = { if (wallpaper) DailyWallpaper.setNext(app) else DailyWallpaper.advance(app) },
+                    markRan = { DailyWallpaper.markRan(app) },
+                    refreshWidgets = { MandalaWidget.refresh(app) },
+                )
             }
             // Stopped meanwhile: the retry onStopJob planned stays, and it only plans tomorrow.
             if (!isActive) return@launch

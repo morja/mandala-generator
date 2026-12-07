@@ -10,13 +10,19 @@ import ImageIO
 final class ImageIOLoader: NSObject, ImageLoader, @unchecked Sendable {
     private let lock = NSLock()
     private var cached: (url: String, size: Int32, image: Image8)?
+    /// Where a stored URL's picture is: the app looks in its own folder by file name, the parity test in its fixtures.
+    private let resolve: (String) -> URL?
+
+    init(resolve: @escaping (String) -> URL?) {
+        self.resolve = resolve
+    }
 
     func load(url: String, size: Int32) -> Image8? {
         lock.lock()
         defer { lock.unlock() }
         if let cached, cached.url == url, cached.size == size { return cached.image }
-        // The settings carry a `file:` URL from some install; the picture is found by file name in the app's folder.
-        guard let path = BackgroundPictures.file(forURL: url),
+        // The settings carry a `file:` URL from some install; the app finds the picture by file name in its folder.
+        guard let path = resolve(url),
               let source = CGImageSourceCreateWithURL(path as CFURL, nil) else { return nil }
         // Both sides must reach `size` before the stretch to the square (as Android's sampling): the thumbnail
         // call limits the longer side, so ask for more when the picture is not square.

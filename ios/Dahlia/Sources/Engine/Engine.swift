@@ -35,7 +35,7 @@ actor Engine {
     private let liveCache = IosBridge.shared.makeLayerCache()
     // Shared with the save sheet's renders (Engine+Save.swift).
     let threads: Int32
-    let loader = ImageIOLoader()
+    let loader = ImageIOLoader(resolve: BackgroundPictures.file(forURL:))
     let text = CoreTextRenderer()
 
     private static let log = Logger(subsystem: "one.tearoom.mandala", category: "engine")

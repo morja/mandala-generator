@@ -100,6 +100,8 @@ targets:
       - path: Tests
       # The Core Text renderer is compared with the JVM's text in the parity test.
       - path: Sources/Engine/CoreTextRenderer.swift
+      # The photo loader, with the photo case of the parity test (REV-6).
+      - path: Sources/Engine/ImageIOLoader.swift
       # The tour and rating rules are pure and unit-tested.
       - path: Sources/Model/Tour.swift
       - path: Sources/Model/ReviewPolicy.swift

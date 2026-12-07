@@ -10,6 +10,8 @@ import com.mathis.mandala.core.Image8
 import com.mathis.mandala.core.ImageLoader
 import com.mathis.mandala.editing.BackgroundCleanup
 import java.io.File
+import java.net.URI
+import java.util.Base64
 
 /**
  * Background pictures: a picked photo is copied into the app's files (at most [MAX_SIDE] pixels a
@@ -34,6 +36,43 @@ object BackgroundImages {
         // and the history may still show them (REV-6 finding 17); removeUnused clears them at the next start.
         val file = File(dir, "background-${System.currentTimeMillis()}.jpg")
         file.outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.JPEG, 92, it)) { "Could not store the picture." } }
+        return file.toURI().toString()
+    }
+
+    /** The picture behind a stored URL as base64 JPEG, for a saved settings file; null when it is gone (REV-6). */
+    fun base64(url: String): String? =
+        runCatching { Base64.getEncoder().encodeToString(File(URI(url)).readBytes()) }.getOrNull()
+
+    /**
+     * Stores the picture a settings file carried (base64 JPEG, PortablePhoto) as a background picture and
+     * returns its `file:` URL; null when the data is no picture. A picture larger than [MAX_SIDE] is
+     * scaled down like a picked one.
+     */
+    fun importCarried(context: Context, base64: String): String? {
+        val bytes = runCatching { Base64.getMimeDecoder().decode(base64) }.getOrNull() ?: return null
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+        val dir = folder(context).apply { mkdirs() }
+        val file = File(dir, "background-${System.currentTimeMillis()}.jpg")
+        val tmp = File(dir, file.name + ".tmp")
+        try {
+            val side = maxOf(bounds.outWidth, bounds.outHeight)
+            if (side <= MAX_SIDE && bounds.outMimeType == "image/jpeg") {
+                tmp.writeBytes(bytes)
+            } else {
+                val options = BitmapFactory.Options().apply { inSampleSize = (side + MAX_SIDE - 1) / MAX_SIDE }
+                val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options) ?: return null
+                try {
+                    tmp.outputStream().use { if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 92, it)) return null }
+                } finally {
+                    bitmap.recycle()
+                }
+            }
+            if (!tmp.renameTo(file)) return null
+        } finally {
+            tmp.delete()
+        }
         return file.toURI().toString()
     }
 

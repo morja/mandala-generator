@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cloud backup and device transfer from Android 12 on. The background photos stay out of the cloud
+     backup: favourites keep theirs on disk, and past Android's 25 MB nothing at all is backed up any more
+     (REV-6 F12). Device-to-device transfer has no such limit and keeps everything (no rule, Android's default). Same rule as backup_rules.xml. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="backgrounds/" />
+    </cloud-backup>
+</data-extraction-rules>

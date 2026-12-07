@@ -32,6 +32,13 @@ object IosBridge {
             RenderOptions(outputSize = size, supersample = supersample, glowReferenceWidth = glowReferenceWidth, threads = threads, textRenderer = textRenderer),
         )
 
+    /** As [render], with an image loader (the parity test's photo case, REV-6: a real photo, not the fallback colour). */
+    fun renderWithPicture(params: MandalaParameters, size: Int, supersample: Boolean, glowReferenceWidth: Int, threads: Int, imageLoader: ImageLoader?): RenderResult =
+        MandalaRenderer.render(
+            params,
+            RenderOptions(outputSize = size, supersample = supersample, glowReferenceWidth = glowReferenceWidth, threads = threads, imageLoader = imageLoader),
+        )
+
     fun processors(): Int = availableProcessors()
 
     /** Runs the Kotlin/Native garbage collector, so memory readings start from a clean heap. */

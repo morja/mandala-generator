@@ -7,6 +7,7 @@ import com.mathis.mandala.core.CustomPalette
 import com.mathis.mandala.core.CustomPaletteStop
 import com.mathis.mandala.core.EffectsLayerSettings
 import com.mathis.mandala.core.LayerBlendMode
+import com.mathis.mandala.core.PortablePhoto
 import com.mathis.mandala.core.SettingsJson
 import com.mathis.mandala.editing.Editing.addLayer
 import com.mathis.mandala.editing.Editing.changeOwnPalettes
@@ -186,6 +187,17 @@ object IosEditing {
     fun unusedBackgroundPictures(
         files: List<String>, settings: String?, favorites: String?, history: String?, startedAtMillis: Long, unreadable: Boolean,
     ): List<String> = BackgroundCleanup.unusedFromStores(files, listOf(settings), favorites, history, startedAtMillis, unreadable)
+
+    /** "Save settings" carries the background photo (REV-6, [PortablePhoto]): the URL of the picture to carry, null for none. */
+    fun portablePhotoURL(params: MandalaParameters): String? = PortablePhoto.wanted(params)
+
+    fun withPortablePhoto(params: MandalaParameters, base64: String): MandalaParameters = PortablePhoto.attach(params, base64)
+
+    /** The photo an opened settings file carried, as base64; null when there is none. */
+    fun carriedPhoto(params: MandalaParameters): String? = PortablePhoto.carried(params)
+
+    /** The opened settings without the carried photo, pointing at [imageURL] where it was stored again (null: unchanged). */
+    fun withoutCarriedPhoto(params: MandalaParameters, imageURL: String?): MandalaParameters = PortablePhoto.detach(params, imageURL)
 
     fun withBackgroundRadial(params: MandalaParameters, radial: Boolean): MandalaParameters = params.updateBackground { it.copy(isRadial = radial) }
 

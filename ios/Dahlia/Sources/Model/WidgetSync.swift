@@ -310,7 +310,7 @@ actor WidgetPainter {
     private let queue = DispatchSerialQueue(label: "one.tearoom.mandala.widgets", qos: .utility)
     nonisolated var unownedExecutor: UnownedSerialExecutor { queue.asUnownedSerialExecutor() }
 
-    private let loader = ImageIOLoader()
+    private let loader = ImageIOLoader(resolve: BackgroundPictures.file(forURL:))
     private let text = CoreTextRenderer()
 
     /// The whole mandala in the given shape, its background going on (Android's widget render); nil when cancelled.

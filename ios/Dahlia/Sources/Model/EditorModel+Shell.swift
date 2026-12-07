@@ -196,7 +196,17 @@ extension EditorModel {
                 if settings.layers.isEmpty {
                     message = Message(text: Texts.fileNoLayers)
                 } else {
-                    replace(settings)
+                    // A carried background photo is stored again and taken out of the settings (REV-6).
+                    let editing = IosEditing.shared
+                    if let photo = editing.carriedPhoto(params: settings) {
+                        let url = await Task.detached(priority: .userInitiated) { () -> String? in
+                            guard let data = Data(base64Encoded: photo, options: .ignoreUnknownCharacters) else { return nil }
+                            return try? BackgroundPictures.store(data)
+                        }.value
+                        replace(editing.withoutCarriedPhoto(params: settings, imageURL: url))
+                    } else {
+                        replace(settings)
+                    }
                 }
             } else if let imported = opened.favorites {
                 let current = favorites
@@ -210,8 +220,16 @@ extension EditorModel {
         }
     }
 
-    /// The settings as the file "Save settings" writes, and the name it suggests.
-    var settingsFileText: String { IosBridge.shared.encode(params: params) }
+    /// The settings as the file "Save settings" writes, and the name it suggests. The background photo goes
+    /// inside the file when there is one, so the settings open with it on another phone (REV-6).
+    var settingsFileText: String {
+        let editing = IosEditing.shared
+        if let url = editing.portablePhotoURL(params: params), let file = BackgroundPictures.file(forURL: url),
+           let data = try? Data(contentsOf: file) {
+            return IosBridge.shared.encode(params: editing.withPortablePhoto(params: params, base64: data.base64EncodedString()))
+        }
+        return IosBridge.shared.encode(params: params)
+    }
 
     var suggestedSettingsName: String {
         let name = IosEditing.shared.fileName(params: params)

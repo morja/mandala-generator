@@ -4,6 +4,8 @@ import java.time.Duration
 import java.time.LocalDateTime
 import org.junit.Test
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 
 /** When the daily wallpaper (ADR-0014) runs: the next morning between 4 and 8 o'clock. */
 class DailyWallpaperTest {
@@ -25,5 +27,24 @@ class DailyWallpaperTest {
         assertEquals(morning, DailyWallpaper.morning(LocalDateTime.of(2026, 12, 2, 3, 59)))
         assertEquals(morning + 1, DailyWallpaper.morning(LocalDateTime.of(2026, 12, 2, 4, 0)))
         assertEquals(morning - 1, DailyWallpaper.morning(LocalDateTime.of(2026, 12, 1, 3, 59)))
+    }
+
+    /** A failed morning (out of memory, a storage error) is not counted as done, and plans no retry itself (REV-6). */
+    @Test
+    fun onlyASuccessfulMorningCountsAsDone() {
+        var marked = 0
+        var refreshed = 0
+        val failed = DailyWallpaper.runMorning(
+            step = { throw OutOfMemoryError("test") },
+            markRan = { marked++ },
+            refreshWidgets = { refreshed++ },
+        )
+        assertFalse(failed)
+        assertEquals(0, marked)
+        assertEquals(1, refreshed)
+
+        val ok = DailyWallpaper.runMorning(step = {}, markRan = { marked++ }, refreshWidgets = { error("widget") })
+        assertTrue(ok)
+        assertEquals(1, marked)
     }
 }

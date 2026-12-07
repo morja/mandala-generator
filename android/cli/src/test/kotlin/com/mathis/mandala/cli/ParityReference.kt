@@ -14,7 +14,10 @@ import java.io.File
  * `IosBridge.rgba`, plus `cases.txt` listing them, without text renderer or image loader. The text
  * cases of `ios/Dahlia/Tests/TextCases` (starter favourites with quotes and one fixture per font) go
  * through the JVM's `AwtTextRenderer` with the Mac's fonts into `text-cases.txt`: the iPhone draws
- * them with Core Text, so they are compared with their own threshold (PLAN-4 section 3.11).
+ * them with Core Text, so they are compared with their own threshold (PLAN-4 section 3.11). The photo
+ * cases of `ios/Dahlia/Tests/PhotoCases` go through the JVM's `FileImageLoader` into `photo-cases.txt`, the
+ * picture beside the settings: the iPhone loads it with ImageIO, so a real photo is compared, not the
+ * fallback colour a missing loader draws (REV-6).
  * Not a test: run its main from the android folder.
  *
  * Usage: ParityReference <output folder>
@@ -58,6 +61,20 @@ object ParityReference {
         }
         File(out, "text-cases.txt").writeText(text.toString())
         println("wrote ${textCases.size} text references to $out")
+
+        val photo = StringBuilder()
+        val photoCases = File(root, "../ios/Dahlia/Tests/PhotoCases").listFiles { f -> f.extension == "json" }!!.sortedBy { it.name }
+        for (file in photoCases) {
+            val params = SettingsJson.decode(file.readText())
+            val image = MandalaRenderer.render(
+                params,
+                RenderOptions(outputSize = 512, glowReferenceWidth = 800, threads = 4, imageLoader = FileImageLoader(file.absoluteFile.parentFile)),
+            ).image
+            File(out, "${file.nameWithoutExtension}-512.rgba").writeBytes(rgba(image))
+            photo.appendLine("${file.nameWithoutExtension} 512 800 ${file.absolutePath}")
+        }
+        File(out, "photo-cases.txt").writeText(photo.toString())
+        println("wrote ${photoCases.size} photo references to $out")
     }
 
     /** sRGB RGBA bytes with alpha 255, as `IosBridge.rgba`. */

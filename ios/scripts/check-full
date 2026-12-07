@@ -3,7 +3,8 @@
 # every fixture of android/fixtures/settings (512) and the three SPIKE-3 cases (1024) rendered through the
 # release framework in the simulator, compared with the JVM renders (ParityReference.kt). Identical, or
 # PSNR of at least 80 dB. The text cases of Dahlia/Tests/TextCases (Core Text against the JVM's Java2D) have
-# their own threshold. Prints the PARITY and TEXTPARITY lines and the totals.
+# their own threshold, and so do the photo cases of Dahlia/Tests/PhotoCases (ImageIO against the JVM's loader,
+# REV-6). Prints the PARITY, TEXTPARITY and PHOTOPARITY lines and the totals; a missing report fails the check.
 set -eu
 here="$(cd "$(dirname "$0")/.." && pwd)"
 repo="$(cd "$here/.." && pwd)"
@@ -27,16 +28,22 @@ trap 'exit 130' INT TERM
 sim_start "$sim"
 report="$here/build/parity-report.txt"
 text_report="$here/build/parity-text-report.txt"
+photo_report="$here/build/parity-photo-report.txt"
 text_pictures="$here/build/parity-text-pictures"
-rm -f "$report" "$text_report"
+rm -f "$report" "$text_report" "$photo_report"
 mkdir -p "$text_pictures"
 TEST_RUNNER_PARITY_REFERENCE="$ref" TEST_RUNNER_PARITY_REPORT="$report" \
 TEST_RUNNER_PARITY_TEXT_REPORT="$text_report" TEST_RUNNER_PARITY_TEXT_PICTURES="$text_pictures" \
+TEST_RUNNER_PARITY_PHOTO_REPORT="$photo_report" \
 xcodebuild -project "$here/Dahlia/Dahlia.xcodeproj" -scheme Dahlia -configuration Debug \
     -destination "id=$sim_udid" -derivedDataPath "$here/build/dd" -quiet test-without-building
 sim_stop_if_started
-grep -E "PARITY (total|.*psnr)" "$report" || true
-cat "$text_report" 2>/dev/null || true
+# Every comparison must have run: a skipped test leaves its report out, and green would mean nothing (REV-6).
+for f in "$report" "$text_report" "$photo_report"; do
+    [ -s "$f" ] || { echo "check-full: parity report missing: $f" >&2; exit 1; }
+done
+grep -E "PARITY (total|.*psnr)" "$report"
+cat "$text_report" "$photo_report"
 
 # A Release build of the app for devices (unsigned), as the store build is made.
 xcodebuild -project "$here/Dahlia/Dahlia.xcodeproj" -scheme Dahlia -configuration Release \

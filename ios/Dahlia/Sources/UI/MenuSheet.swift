@@ -18,6 +18,8 @@ struct MenuSheet: View {
     @State var page = Self.initialPage
     @State private var showOpen = false
     @State private var showExport = false
+    /// The file "Save settings" writes, made once when the row is tapped: it may carry a photo of a few MB.
+    @State private var exportText = ""
     @State private var showAbout = Self.initialAbout
 
     enum Page { case main, more, dahlia, lineDrawing, pro, widgets, wallpaper, dailyFavourites }
@@ -96,7 +98,7 @@ struct MenuSheet: View {
                 close()
             }
         }
-        .fileExporter(isPresented: $showExport, document: SettingsDocument(text: model.settingsFileText), contentType: .json,
+        .fileExporter(isPresented: $showExport, document: SettingsDocument(text: exportText), contentType: .json,
                       defaultFilename: model.suggestedSettingsName) { result in
             switch result {
             case .success: model.settingsSaved(true)
@@ -177,7 +179,10 @@ struct MenuSheet: View {
             divider
             MenuRow(icon: "folder", label: Texts.menuOpenFile, detail: Texts.menuOpenFileDetail, action: { showOpen = true }) { chevron }
             divider
-            MenuRow(icon: "square.and.arrow.down", label: Texts.menuSaveSettings, detail: Texts.menuSaveSettingsDetail, action: { showExport = true }) { chevron }
+            MenuRow(icon: "square.and.arrow.down", label: Texts.menuSaveSettings, detail: Texts.menuSaveSettingsDetail, action: {
+                exportText = model.settingsFileText
+                showExport = true
+            }) { chevron }
             divider
             SwitchMenuRow(icon: "bolt", label: Texts.fastPreview, detail: Texts.fastPreviewDetail,
                           checked: model.fastPreview) { model.setFastPreview($0) }

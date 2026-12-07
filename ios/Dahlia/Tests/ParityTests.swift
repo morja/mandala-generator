@@ -170,6 +170,71 @@ final class ParityTests: XCTestCase {
         XCTAssertTrue(failures.isEmpty, "Text cases below \(Self.minTextPSNR) dB or wrong size: \(failures)")
     }
 
+    /// Photo cases (REV-6): the background photo beside the settings, loaded by the app's `ImageIOLoader` here and
+    /// by the JVM's `FileImageLoader` there. The two stretch the picture to the square with their own smoothing,
+    /// so the whole picture is held to its own threshold. To be sure the photo was drawn at all, the render must
+    /// also differ clearly from the same settings without a loader, which draw the fallback colour.
+    static let minPhotoPSNR = 30.0
+    static let maxPhotoAgainstFallbackPSNR = 20.0
+
+    func testPhotoCasesMatchTheJVM() throws {
+        guard let folder = ProcessInfo.processInfo.environment["PARITY_REFERENCE"] ?? Self.folderFromFile() else {
+            throw XCTSkip("PARITY_REFERENCE is not set")
+        }
+        let base = URL(fileURLWithPath: folder)
+        let manifest = try String(contentsOf: base.appendingPathComponent("photo-cases.txt"), encoding: .utf8)
+        let bridge = IosBridge.shared
+        var report: [String] = []
+        var failures: [String] = []
+        var cases = 0
+        for line in manifest.split(separator: "\n") {
+            let parts = line.split(separator: " ", maxSplits: 3).map(String.init)
+            let name = parts[0], size = Int32(parts[1])!, glow = Int32(parts[2])!, path = parts[3]
+            let params = bridge.decode(json: try String(contentsOfFile: path, encoding: .utf8))
+            // The picture's URL is relative to the settings file's folder.
+            let caseFolder = URL(fileURLWithPath: path).deletingLastPathComponent()
+            let loader = ImageIOLoader { url in
+                let file = caseFolder.appendingPathComponent(url)
+                return FileManager.default.fileExists(atPath: file.path) ? file : nil
+            }
+            let threads = Int32(bridge.processors())
+            let result = bridge.renderWithPicture(params: params, size: size, supersample: true, glowReferenceWidth: glow, threads: threads, imageLoader: loader)
+            let fallback = bridge.render(params: params, size: size, supersample: true, glowReferenceWidth: glow, threads: threads)
+            let ours = [UInt8](bridge.rgba(image: result.image))
+            let without = [UInt8](bridge.rgba(image: fallback.image))
+            let theirs = [UInt8](try Data(contentsOf: base.appendingPathComponent("\(name)-\(size).rgba")))
+            guard ours.count == theirs.count else {
+                failures.append("\(name): size \(ours.count) bytes against \(theirs.count)")
+                continue
+            }
+            cases += 1
+            let psnr = Self.psnr(ours, theirs)
+            let againstFallback = Self.psnr(ours, without)
+            report.append(String(format: "PHOTOPARITY %@@%d psnr=%.1f dB againstFallback=%.1f dB", name, size, psnr, againstFallback))
+            if psnr < Self.minPhotoPSNR { failures.append("\(name): \(psnr) dB against the JVM") }
+            if againstFallback > Self.maxPhotoAgainstFallbackPSNR { failures.append("\(name): looks like the fallback colour (\(againstFallback) dB)") }
+        }
+        if cases == 0 { failures.append("no photo case") }
+        for line in report { print(line) }
+        if let out = ProcessInfo.processInfo.environment["PARITY_PHOTO_REPORT"] {
+            try? report.joined(separator: "\n").write(toFile: out, atomically: true, encoding: .utf8)
+        }
+        XCTAssertTrue(failures.isEmpty, "Photo cases: \(failures)")
+    }
+
+    /// PSNR over the colour channels of two RGBA pictures (alpha is always 255); infinite when identical.
+    static func psnr(_ a: [UInt8], _ b: [UInt8]) -> Double {
+        var squares = 0.0
+        for p in stride(from: 0, to: a.count, by: 4) {
+            for c in 0..<3 where a[p + c] != b[p + c] {
+                let d = Double(Int(a[p + c]) - Int(b[p + c]))
+                squares += d * d
+            }
+        }
+        let mse = squares / Double(a.count / 4 * 3)
+        return mse == 0 ? Double.infinity : 10 * log10(255.0 * 255.0 / mse)
+    }
+
     /// Falls back to the folder `check-full` writes when the test is started from Xcode.
     private static func folderFromFile() -> String? {
         let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()

@@ -74,11 +74,14 @@ object LiveWallpaper {
     fun setSettings(context: Context, s: LiveSettings) {
         val words = listOfNotNull(BREATHING.takeIf { s.breathing }, DRIFT.takeIf { s.colourDrift }, PALETTES.takeIf { s.palettesInTurn },
             LAYERS.takeIf { s.layered })
-        settingsFile(context).writeText(words.joinToString(","))
+        writeAtomically(settingsFile(context), words.joinToString(","))
     }
 
-    /** The mandala the live wallpaper shows; a change fades over to the new one. */
-    fun setMandala(context: Context, params: MandalaParameters) = mandalaFile(context).writeText(SettingsJson.encode(params))
+    /**
+     * The mandala the live wallpaper shows; a change fades over to the new one. Written in one go, so the
+     * `:live` process never reads half a file (REV-6, Codex 6).
+     */
+    fun setMandala(context: Context, params: MandalaParameters) = writeAtomically(mandalaFile(context), SettingsJson.encode(params))
 
     fun mandala(context: Context): MandalaParameters? =
         runCatching { SettingsJson.decode(mandalaFile(context).readText()) }.getOrNull()
@@ -145,6 +148,12 @@ class LiveWallpaperService : WallpaperService() {
         private var drawnVersion = -1L
         /** The version being rendered now; the check every few seconds must not restart that render. */
         private var loadingVersion = -1L
+        /**
+         * The version whose render ran out of memory; the check every few seconds does not try it again, or a
+         * visible wallpaper would render the same heavy scene over and over (REV-6, Codex 5). A new mandala,
+         * a new surface size or the layered switch try again.
+         */
+        private var failedVersion = -1L
         private var loading: Job? = null
         private var lastCheck = 0L
         /** Whether this surface gives a hardware canvas; tried again after every surface change. */
@@ -174,7 +183,7 @@ class LiveWallpaperService : WallpaperService() {
             val version = LiveWallpaper.version(context)
             if (settings.layered != layeredBefore) {
                 load()
-            } else if (version != drawnVersion && version != loadingVersion) {
+            } else if (LiveRetry.shouldLoad(version, drawnVersion, loadingVersion, failedVersion)) {
                 paletteShift = 0
                 load()
             }
@@ -186,6 +195,7 @@ class LiveWallpaperService : WallpaperService() {
             if (w == width && h == height) return
             width = w
             height = h
+            failedVersion = -1L
             load()
         }
 
@@ -207,8 +217,10 @@ class LiveWallpaperService : WallpaperService() {
         private fun load() {
             if (width <= 0 || height <= 0) return
             val context = this@LiveWallpaperService
-            val base = LiveWallpaper.mandala(context) ?: return
+            // The version first: a write in between then only renders the new mandala once more, while the
+            // other order could pair the old mandala with the new version and keep it.
             val version = LiveWallpaper.version(context)
+            val base = LiveWallpaper.mandala(context) ?: return
             val params = shifted(base, paletteShift)
             val w = width
             val h = height
@@ -217,21 +229,25 @@ class LiveWallpaperService : WallpaperService() {
             loadingVersion = version
             loading = scope.launch {
                 val self = coroutineContext.job
+                var outOfMemory = false
                 val bitmap = try {
                     scene(context, params, w, h, layered)
                 } catch (e: RenderCancelledException) {
                     null
                 } catch (e: OutOfMemoryError) {
+                    outOfMemory = true
                     null
                 }
                 handler.post {
-                    // Only the latest render counts; a failed one is tried again at the next check.
+                    // Only the latest render counts; one that ran out of memory waits for a new mandala or surface.
                     if (loading !== self) {
                         bitmap?.recycle()
                         return@post
                     }
                     loadingVersion = -1L
+                    if (outOfMemory) failedVersion = version
                     if (bitmap == null) return@post
+                    failedVersion = -1L
                     drawnVersion = version
                     if (shown == null) shown = bitmap else {
                         incoming?.recycle()
@@ -500,4 +516,11 @@ class Scene(val bottom: Bitmap?, val turning: List<Turning>, val top: Bitmap?) {
         turning.forEach { it.bitmap.recycle() }
         top?.recycle()
     }
+}
+
+/** When the live wallpaper renders its mandala again; plain, so a JVM test covers it. */
+internal object LiveRetry {
+    /** A version not drawn, not being rendered and not one that just ran out of memory. */
+    fun shouldLoad(version: Long, drawn: Long, loading: Long, failed: Long): Boolean =
+        version != drawn && version != loading && version != failed
 }

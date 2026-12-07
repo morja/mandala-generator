@@ -10,6 +10,7 @@ import com.mathis.mandala.editing.History
 import com.mathis.mandala.editing.MoveTarget
 import com.mathis.mandala.editing.MoveGesture
 import com.mathis.mandala.editing.MyQuotes
+import com.mathis.mandala.core.PortablePhoto
 import com.mathis.mandala.editing.QuoteChoice
 import com.mathis.mandala.editing.PlayField
 import com.mathis.mandala.editing.Randomize
@@ -1180,7 +1181,12 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                     if (file.params.layers.isEmpty()) {
                         message(string(R.string.message_file_no_layers))
                     } else {
-                        replace(file.params)
+                        // A carried background photo is stored again and taken out of the settings (REV-6).
+                        val params = PortablePhoto.carried(file.params)?.let { photo ->
+                            val url = withContext(Dispatchers.IO) { BackgroundImages.importCarried(getApplication(), photo) }
+                            PortablePhoto.detach(file.params, url)
+                        } ?: file.params
+                        replace(params)
                     }
                 }
                 is MacFile.Favorites -> {
@@ -1199,11 +1205,14 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    /** Saves the settings as JSON, with the background photo inside when there is one (REV-6). */
     fun saveSettingsTo(uri: Uri) {
-        val text = SettingsJson.encode(_params.value)
+        val params = _params.value
         viewModelScope.launch {
             val ok = runCatching {
                 withContext(Dispatchers.IO) {
+                    val photo = PortablePhoto.wanted(params)?.let(BackgroundImages::base64)
+                    val text = SettingsJson.encode(if (photo == null) params else PortablePhoto.attach(params, photo))
                     getApplication<Application>().contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.encodeToByteArray()) }
                         ?: error("no stream")
                 }
