@@ -2,6 +2,7 @@ package com.mathis.mandala.core
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 
 /** Reading the files the macOS app writes: saved settings and its favourites list. */
@@ -29,6 +30,27 @@ class MacFilesTest {
     fun settingsFileIsRecognised() {
         val file = assertIs<MacFile.Settings>(SettingsJson.decodeMacFile("""{"layers":[{"style":"spirograph"}]}"""))
         assertEquals(MandalaStyle.SPIROGRAPH, file.params.layers.single().style)
+    }
+
+    @Test
+    fun onlyExplicitImportsCanSkipInvalidFavourites() {
+        val valid = favoritesFile.drop(1).dropLast(1)
+        val mixed = """[$valid,{"id":"bad","parameters":{"layers":[]}},$valid,{"title":"not a favourite"},
+            {"id":"bad","parameters":{"layers":"none"}},{"id":"","parameters":{"layers":[{}]}}]"""
+        val imported = assertIs<MacFile.Favorites>(SettingsJson.decodeMacFile(mixed))
+        assertEquals(4, imported.skipped)
+        assertEquals(2, imported.favorites.size) // duplicate counting belongs to merge
+        assertFailsWith<IllegalArgumentException> { SettingsJson.decodeFavorites("""[$valid,{"id":"bad","parameters":{"layers":[]}}]""") }
+        assertEquals(emptyList(), SettingsJson.decodeFavorites("[]"))
+    }
+
+    @Test
+    fun unrelatedObjectsCannotReplaceThePictureButOldSettingsStillOpen() {
+        assertFailsWith<IllegalArgumentException> { SettingsJson.decodeMacFile("""{"title":"notes"}""") }
+        val old = assertIs<MacFile.Settings>(SettingsJson.decodeMacFile("""{"symmetry":8,"future":true}"""))
+        assertEquals(8, old.params.symmetry)
+        assertEquals(1, old.params.layers.size)
+        assertEquals(listOf(8), SettingsJson.decodeList("""[{"layers":[]},{"symmetry":8}]""").map { it.symmetry })
     }
 
     @Test

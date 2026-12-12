@@ -66,6 +66,9 @@
     <string name="message_live_updating">Живые обои покажут эту мандалу через мгновение</string>
 
     <!-- Favourites, quotes and pictures -->
+    <string name="message_favourites_unreadable">Не удалось прочитать избранное. Исходный файл защищён.</string>
+    <string name="message_favourites_write_failed">Не удалось сохранить избранное.</string>
+    <string name="message_favourites_skipped">Пропущено неверных записей: %d</string>
     <string name="message_favourite_added">Добавлено в избранное</string>
     <string name="message_favourite_deleted">Удалено из избранного</string>
     <string name="message_favourites_deleted">Удалено из избранного: %d</string>

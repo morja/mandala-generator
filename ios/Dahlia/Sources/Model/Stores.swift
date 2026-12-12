@@ -38,19 +38,35 @@ enum SettingsStore {
 
 /// The favourites in the macOS app's format, as Android's `FavoritesStore`: on the very first start
 /// (no file yet) the starters are written, so they come only once and can be deleted like any other.
-enum FavoritesStore {
-    static func loadOrSeed() -> [Favorite] {
-        if FileManager.default.fileExists(atPath: AppFiles.favorites.path) {
-            guard let text = try? String(contentsOf: AppFiles.favorites, encoding: .utf8) else { return [] }
-            return IosBridge.shared.decodeFavorites(json: text)
+struct FavoritesStore {
+    let url: URL
+    let initial: [Favorite]
+    let unreadable: Bool
+    let seedFailed: Bool
+
+    init(url: URL = AppFiles.favorites, starters: @autoclosure () -> [Favorite] = Starters.all) {
+        self.url = url
+        do {
+            let text = try String(contentsOf: url, encoding: .utf8)
+            let decoded = IosBridge.shared.decodeFavorites(json: text)
+            initial = decoded ?? []
+            unreadable = decoded == nil
+            seedFailed = false
+        } catch CocoaError.fileReadNoSuchFile {
+            let list = starters()
+            initial = list
+            unreadable = false
+            seedFailed = (try? AppFiles.write(IosBridge.shared.encodeFavorites(favorites: list), to: url)) == nil
+        } catch {
+            initial = []
+            unreadable = true
+            seedFailed = false
         }
-        let starters = Starters.all
-        save(starters)
-        return starters
     }
 
-    static func save(_ favorites: [Favorite]) {
-        try? AppFiles.write(IosBridge.shared.encodeFavorites(favorites: favorites), to: AppFiles.favorites)
+    func save(_ favorites: [Favorite]) throws {
+        guard !unreadable else { throw CocoaError(.fileReadCorruptFile) }
+        try AppFiles.write(IosBridge.shared.encodeFavorites(favorites: favorites), to: url)
     }
 }
 
@@ -113,7 +129,7 @@ enum Starters {
     static let all: [Favorite] = {
         guard let url = Bundle.main.url(forResource: "starter-favorites", withExtension: "json"),
               let text = try? String(contentsOf: url, encoding: .utf8) else { return [] }
-        return IosBridge.shared.decodeFavorites(json: text)
+        return IosBridge.shared.decodeFavorites(json: text) ?? []
     }()
 
     /// The starter the app icon was made from; a fresh install opens on it.

@@ -125,7 +125,7 @@ struct WallpaperSource: Sendable {
 
     /// From the app's files and preferences, as the editor would load them.
     static func load() -> WallpaperSource {
-        WallpaperSource(favourites: FavoritesStore.loadOrSeed(), chosen: DailyChoiceStore.load(), choice: SaveChoiceStore.load())
+        WallpaperSource(favourites: FavoritesStore().initial, chosen: DailyChoiceStore.load(), choice: SaveChoiceStore.load())
     }
 
     /// The job for day `number`; nil without favourites.

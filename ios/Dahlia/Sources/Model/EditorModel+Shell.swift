@@ -61,14 +61,56 @@ extension EditorModel {
         shell.refreshHistoryState()
     }
 
-    /// Favourites are saved in turn off the main thread, the newest list last (Android: `collectLatest` on IO).
-    func saveFavoritesLater() {
-        let list = favorites
-        let previous = favoritesSaveTask
-        favoritesSaveTask = Task.detached(priority: .utility) {
-            await previous?.value
-            FavoritesStore.save(list)
+    func offerFavoritesRetry() {
+        message = Message(text: Texts.favouritesUnreadable, actionLabel: Texts.proRetry) { [weak self] in
+            Task {
+                let restored = await Task.detached(priority: .userInitiated) { FavoritesStore() }.value
+                guard let self, self.favoritesStore.unreadable else { return }
+                if restored.unreadable {
+                    self.offerFavoritesRetry()
+                } else {
+                    self.favoritesStore = restored
+                    self.savedFavorites = restored.initial
+                    self.favorites = restored.initial
+                    self.widgetsChanged()
+                    if restored.seedFailed { self.message = Message(text: Texts.favouritesWriteFailed) }
+                }
+            }
         }
+    }
+
+    /// Save in order. Only the latest failed write can roll back the visible list.
+    @discardableResult
+    private func changeFavorites(_ list: [Favorite], confirmation: Message? = nil) -> Bool {
+        guard !favoritesStore.unreadable else {
+            offerFavoritesRetry()
+            return false
+        }
+        favorites = list
+        favoritesRevision += 1
+        let revision = favoritesRevision
+        let previous = favoritesSaveTask
+        let store = favoritesStore
+        favoritesSaveTask = Task { [weak self] in
+            await previous?.value
+            let written = await Task.detached(priority: .utility) {
+                (try? store.save(list)) != nil
+            }.value
+            guard let self else { return }
+            if written { savedFavorites = list }
+            guard revision == favoritesRevision else { return }
+            if !written {
+                favorites = savedFavorites
+                if let id = shell.play?.keptID, !favorites.contains(where: { $0.id == id }) {
+                    shell.play?.keptID = nil
+                }
+                message = Message(text: Texts.favouritesWriteFailed)
+            } else if let confirmation {
+                message = confirmation
+            }
+            widgetsChanged()
+        }
+        return true
     }
 
     // ── The dice ──
@@ -145,9 +187,8 @@ extension EditorModel {
             id: UUID().uuidString.uppercased(), params: params, thumbnailBase64: Pictures.thumbnail(image),
             nowMillis: Int64(Date().timeIntervalSince1970 * 1000)
         )
-        favorites = IosShell.shared.addFavorite(list: favorites, favorite: favorite)
-        if announce { message = Message(text: Texts.favouriteAdded) }
-        return favorite.id
+        let next = IosShell.shared.addFavorite(list: favorites, favorite: favorite)
+        return changeFavorites(next, confirmation: announce ? Message(text: Texts.favouriteAdded) : nil) ? favorite.id : nil
     }
 
     func applyFavorite(_ favorite: Favorite) {
@@ -163,13 +204,13 @@ extension EditorModel {
         let before = favorites
         let count = before.filter { ids.contains($0.id) }.count
         guard count > 0 else { return }
-        favorites = before.filter { !ids.contains($0.id) }
-        message = Message(text: Texts.favouritesDeleted(count), actionLabel: Texts.undo) { [self] in
+        let confirmation = Message(text: Texts.favouritesDeleted(count), actionLabel: Texts.undo) { [self] in
             let kept = Set(favorites.map(\.id))
             let beforeIDs = Set(before.map(\.id))
             // The old order, with favourites added since then kept at the end.
-            favorites = before.filter { ids.contains($0.id) || kept.contains($0.id) } + favorites.filter { !beforeIDs.contains($0.id) }
+            changeFavorites(before.filter { ids.contains($0.id) || kept.contains($0.id) } + favorites.filter { !beforeIDs.contains($0.id) })
         }
+        changeFavorites(before.filter { !ids.contains($0.id) }, confirmation: confirmation)
     }
 
     // ── Files of the macOS app ──
@@ -209,13 +250,14 @@ extension EditorModel {
                     }
                 }
             } else if let imported = opened.favorites {
-                let current = favorites
-                let merged = await Task.detached(priority: .userInitiated) { IosShell.shared.mergeFavorites(list: current, imported: imported) }.value
-                favorites = merged.list
+                // Merge into the current list without yielding between reading and updating it.
+                let merged = IosShell.shared.mergeFavorites(list: favorites, imported: imported)
                 let added = Int(merged.added)
                 let already = imported.count - added
                 let done = Texts.plural("message_favourites_imported", added)
-                message = Message(text: already > 0 ? Texts.favouritesImportedNote(done, Texts.plural("message_favourites_already_there", already)) : done)
+                let summary = already > 0 ? Texts.favouritesImportedNote(done, Texts.plural("message_favourites_already_there", already)) : done
+                let result = Message(text: opened.skipped > 0 ? summary + " · " + Texts.favouritesSkipped(Int(opened.skipped)) : summary)
+                if added == 0 { message = result } else { changeFavorites(merged.list, confirmation: result) }
             }
         }
     }
@@ -296,7 +338,7 @@ extension EditorModel {
     func playKeep() {
         guard var state = shell.play else { return }
         if let id = state.keptID {
-            favorites = IosShell.shared.removeFavorite(list: favorites, id: id)
+            guard changeFavorites(IosShell.shared.removeFavorite(list: favorites, id: id)) else { return }
             state.keptID = nil
             shell.play = state
         } else if let id = keepFavorite(announce: false) {

@@ -55,6 +55,12 @@ class BackgroundCleanupTest {
     }
 
     @Test
+    fun aFavouriteWithNoLayersAlsoProtectsTheOriginalPhotos() {
+        val broken = """[{"id":"a","parameters":{"layers":[]}}]"""
+        assertEquals(emptyList(), BackgroundCleanup.unusedFromStores(files, emptyList(), broken, null, 1_000))
+    }
+
+    @Test
     fun aStoreThatExistsButCannotBeReadDeletesNothing() {
         // The app could not read a file that is there (data protection, a read error): its text is null like a
         // missing file's, so only the flag tells them apart.

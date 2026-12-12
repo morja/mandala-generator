@@ -26,7 +26,10 @@ final class EditorModel {
     var rendering = true
     private(set) var previewError: String?
     /// Saved on every change (the list rules are the shared module's `Favorites`).
-    var favorites: [Favorite] { didSet { saveFavoritesLater(); widgetsChanged() } }
+    var favorites: [Favorite]
+    @ObservationIgnored var favoritesStore: FavoritesStore
+    @ObservationIgnored var savedFavorites: [Favorite]
+    @ObservationIgnored var favoritesRevision = 0
     /// History, dice, play field and the picture's size (WP-7); its operations are in EditorModel+Shell.swift.
     let shell = ShellState()
     var message: Message?
@@ -92,7 +95,10 @@ final class EditorModel {
         self.proStore = proStore
         // Saved settings, else the starter the icon was made from, else the first starter.
         params = SettingsStore.load() ?? Starters.firstMandala ?? Starters.all.first?.parameters ?? IosBridge.shared.decode(json: "{}")
-        favorites = FavoritesStore.loadOrSeed()
+        let store = FavoritesStore()
+        favoritesStore = store
+        favorites = store.initial
+        savedFavorites = store.initial
         // Background pictures that nothing stored refers to any more (REV-6 finding 17).
         Task.detached(priority: .utility) { BackgroundPictures.removeUnused() }
         myPalettes = PalettesStore.load()
@@ -101,6 +107,8 @@ final class EditorModel {
         myQuotes = MyQuotesStore.load()
         quoteLanguages = QuoteLanguagesStore.load()
         hot = Self.isHot(ProcessInfo.processInfo.thermalState)
+        if store.unreadable { offerFavoritesRetry() }
+        if store.seedFailed { message = Message(text: Texts.favouritesWriteFailed) }
         thermalObserver = NotificationCenter.default.addObserver(forName: ProcessInfo.thermalStateDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.thermalStateChanged() }
         }

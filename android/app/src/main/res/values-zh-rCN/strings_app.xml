@@ -66,6 +66,9 @@
     <string name="message_live_updating">动态壁纸稍后将显示此曼陀罗</string>
 
     <!-- Favourites, quotes and pictures -->
+    <string name="message_favourites_unreadable">无法读取收藏。原始文件已受保护。</string>
+    <string name="message_favourites_write_failed">无法保存收藏。</string>
+    <string name="message_favourites_skipped">已跳过的无效条目：%d</string>
     <string name="message_favourite_added">已添加到收藏</string>
     <string name="message_favourite_deleted">收藏已删除</string>
     <string name="message_favourites_deleted">已删除的收藏：%d</string>

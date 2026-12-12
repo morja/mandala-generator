@@ -15,7 +15,7 @@ import kotlinx.serialization.json.jsonPrimitive
 /** What a JSON file from the macOS app contains. */
 sealed interface MacFile {
     data class Settings(val params: MandalaParameters) : MacFile
-    data class Favorites(val favorites: List<Favorite>) : MacFile
+    data class Favorites(val favorites: List<Favorite>, val skipped: Int = 0) : MacFile
 }
 
 /** Reads and writes the settings and favourites JSON shared with the macOS app. */
@@ -38,7 +38,8 @@ object SettingsJson {
         (json.parseToJsonElement(text) as? JsonObject)?.get(ParamsJson.VERSION_KEY)?.jsonPrimitive?.intOrNull
 
     /** A list of settings, as the macOS app's history.json holds it. */
-    fun decodeList(text: String): List<MandalaParameters> = json.decodeFromString(paramsListSerializer, text)
+    fun decodeList(text: String): List<MandalaParameters> =
+        json.decodeFromString(paramsListSerializer, text).filter { it.layers.isNotEmpty() }
 
     fun encodeList(list: List<MandalaParameters>): String = json.encodeToString(paramsListSerializer, list)
 
@@ -59,14 +60,33 @@ object SettingsJson {
     fun encodeQuotes(quotes: List<Quote>): String = json.encodeToString(quotesSerializer, quotes)
 
     /** The macOS favourites file (`~/Library/Application Support/MandalaGenerator/favorites.json`). */
-    fun decodeFavorites(text: String): List<Favorite> = json.decodeFromString(favoritesSerializer, text)
+    // A stored collection must be readable in full before it is safe to replace it.
+    fun decodeFavorites(text: String): List<Favorite> =
+        json.decodeFromString(favoritesSerializer, text).also { favorites ->
+            require(favorites.all { it.id.isNotBlank() && it.parameters.layers.isNotEmpty() })
+        }
 
     fun encodeFavorites(favorites: List<Favorite>): String = json.encodeToString(favoritesSerializer, favorites)
 
-    /** Tells a saved settings file (an object) from the favourites file (a list). */
-    fun decodeMacFile(text: String): MacFile = when (json.parseToJsonElement(text)) {
-        is JsonArray -> MacFile.Favorites(decodeFavorites(text))
-        is JsonObject -> MacFile.Settings(decode(text))
+    /** Only explicit imports may skip broken entries. The caller reports them separately from duplicates. */
+    fun decodeMacFile(text: String): MacFile = when (val input = json.parseToJsonElement(text)) {
+        is JsonArray -> {
+            val valid = input.mapNotNull { item ->
+                val params = (item as? JsonObject)?.get("parameters") as? JsonObject
+                if (params == null || !ParamsJson.recognizes(params)) return@mapNotNull null
+                try {
+                    json.decodeFromJsonElement(Favorite.serializer(), item)
+                        .takeIf { it.id.isNotBlank() && it.parameters.layers.isNotEmpty() }
+                } catch (_: IllegalArgumentException) {
+                    null
+                }
+            }
+            MacFile.Favorites(valid, skipped = input.size - valid.size)
+        }
+        is JsonObject -> {
+            require(ParamsJson.recognizes(input))
+            MacFile.Settings(json.decodeFromJsonElement(ParamsJson, input))
+        }
         else -> throw IllegalArgumentException("Neither settings nor favourites")
     }
 }
@@ -86,6 +106,10 @@ object ParamsJson : JsonTransformingSerializer<MandalaParameters>(MandalaParamet
     private val known = root.elementNames.toSet()
     private val layerKeys = listOf("baseLayer", "effectsLayer", "graffitiLayer", "drawingLayer", "textLayer", "emblemLayer")
     private val knownInLayer = layerKeys.associateWith { root.getElementDescriptor(root.getElementIndex(it)).elementNames.toSet() }
+
+    // Older single-layer files predate both the layer list and formatVersion.
+    internal fun recognizes(input: JsonObject): Boolean =
+        input.keys.any { it in known && it != EXTRAS_KEY }
 
     override fun transformDeserialize(element: JsonElement): JsonElement {
         if (element !is JsonObject) return element

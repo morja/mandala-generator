@@ -10,6 +10,9 @@ extension Texts {
     static let forward = shellText("editor_forward")
     static let favouritesCancel = shellText("editor_favourites_cancel")
     static let favouriteDelete = shellText("editor_favourite_delete")
+    static let favouritesUnreadable = shellText("message_favourites_unreadable")
+    static let favouritesWriteFailed = shellText("message_favourites_write_failed")
+    static func favouritesSkipped(_ n: Int) -> String { shellFormat("message_favourites_skipped", n) }
     static let fileUnreadable = shellText("message_file_unreadable")
     static let fileNoLayers = shellText("message_file_no_layers")
     static let fileUnknown = shellText("message_file_unknown")

@@ -6,27 +6,42 @@ import com.mathis.mandala.core.Quote
 import com.mathis.mandala.core.SettingsJson
 import java.io.File
 import java.io.IOException
+import java.nio.file.Files
 
 /** Keeps the favourites in one file in the macOS app's format, so the files are interchangeable. */
 class FavoritesStore(private val file: File) {
+    var seedFailed = false
+        private set
+    var unreadable = false
+        private set
+
     /**
      * The saved favourites. On the very first start (no file yet) these are the starter favourites
      * from `seed`, saved right away so they only come once and can be deleted like any other.
      */
     fun loadOrSeed(seed: () -> List<Favorite>): List<Favorite> {
-        if (file.exists()) return load()
+        if (!Files.notExists(file.toPath())) return load()
         val starters = runCatching(seed).getOrDefault(emptyList())
-        runCatching { save(starters) }
+        seedFailed = runCatching { save(starters) }.isFailure
         return starters
     }
 
     fun load(): List<Favorite> = try {
-        if (file.isFile) SettingsJson.decodeFavorites(file.readText()) else emptyList()
+        val list = if (Files.notExists(file.toPath())) emptyList() else {
+            SettingsJson.decodeFavorites(file.readBytes().decodeToString(throwOnInvalidSequence = true))
+        }
+        unreadable = false
+        list
     } catch (e: Exception) {
+        // Keep the original, including references needed by background cleanup.
+        unreadable = true
         emptyList()
     }
 
-    fun save(favorites: List<Favorite>) = writeAtomically(file, SettingsJson.encodeFavorites(favorites))
+    fun save(favorites: List<Favorite>) {
+        if (unreadable) throw IOException("Cannot replace unreadable favourites")
+        writeAtomically(file, SettingsJson.encodeFavorites(favorites))
+    }
 }
 
 /**

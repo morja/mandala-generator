@@ -66,6 +66,9 @@
     <string name="message_live_updating">Le fond d\'écran animé affichera ce mandala dans un instant</string>
 
     <!-- Favourites, quotes and pictures -->
+    <string name="message_favourites_unreadable">Lecture des favoris impossible. Le fichier original est protégé.</string>
+    <string name="message_favourites_write_failed">Enregistrement des favoris impossible.</string>
+    <string name="message_favourites_skipped">Entrées non valides ignorées : %d</string>
     <string name="message_favourite_added">Ajouté aux favoris</string>
     <string name="message_favourite_deleted">Favori supprimé</string>
     <string name="message_favourites_deleted">Favoris supprimés : %d</string>

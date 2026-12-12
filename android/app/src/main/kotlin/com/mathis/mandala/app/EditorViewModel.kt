@@ -205,7 +205,8 @@ sealed interface EditorEvent {
 class EditorViewModel(application: Application) : AndroidViewModel(application) {
     // A few kilobytes each; reading them here keeps the first preview from showing anything else.
     private val store = SettingsStore(File(application.filesDir, "last-settings.json"))
-    private val favoritesStore = FavoritesStore(File(application.filesDir, "favorites.json"))
+    private val favoritesFile = File(application.filesDir, "favorites.json")
+    private var favoritesStore = FavoritesStore(favoritesFile)
 
     /** Read only when needed: on the very first start. */
     private val starters by lazy {
@@ -618,13 +619,8 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 withContext(Dispatchers.IO) { runCatching { historyStore.save(snapshot) } }
             }
         }
-        viewModelScope.launch {
-            _favorites.drop(1).collectLatest { f ->
-                withContext(Dispatchers.IO) { runCatching { favoritesStore.save(f) } }
-                // A deleted favourite, or a new one that is now first in turn, changes what widgets show.
-                WidgetRedraw.requestChanged(getApplication())
-            }
-        }
+        if (favoritesStore.unreadable) offerFavoritesRetry()
+        if (favoritesStore.seedFailed) message(string(R.string.message_favourites_write_failed))
         viewModelScope.launch {
             @OptIn(FlowPreview::class)
             _saveChoice.drop(1).debounce(SAVE_DELAY_MS).collectLatest { c -> withContext(Dispatchers.IO) { runCatching { saveStore.save(c) } } }
@@ -1091,6 +1087,54 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
 
     // ── Favourites ──
 
+    private val favoritesLock = Mutex()
+    private var savedFavorites = _favorites.value
+    private var favoritesRevision = 0L
+
+    private fun offerFavoritesRetry() {
+        _events.trySend(EditorEvent.Message(string(R.string.message_favourites_unreadable), undo = {
+            viewModelScope.launch {
+                val store = FavoritesStore(favoritesFile)
+                val restored = withContext(Dispatchers.IO) { store.load() }
+                if (!favoritesStore.unreadable) return@launch
+                if (store.unreadable) {
+                    offerFavoritesRetry()
+                } else {
+                    favoritesStore = store
+                    savedFavorites = restored
+                    _favorites.value = restored
+                    WidgetRedraw.requestChanged(getApplication())
+                }
+            }
+        }, action = string(R.string.editor_pro_retry)))
+    }
+
+    // Keep rapid taps responsive, but acknowledge each snapshot only after its atomic write.
+    // A failed older write must not undo newer edits that are already waiting their turn.
+    private fun changeFavorites(next: List<Favorite>, onSaved: () -> Unit = {}): Boolean {
+        if (favoritesStore.unreadable) {
+            offerFavoritesRetry()
+            return false
+        }
+        val revision = ++favoritesRevision
+        _favorites.value = next
+        viewModelScope.launch {
+            favoritesLock.withLock {
+                val written = withContext(Dispatchers.IO) { runCatching { favoritesStore.save(next) }.isSuccess }
+                if (written) {
+                    savedFavorites = next
+                    onSaved()
+                    WidgetRedraw.requestChanged(getApplication())
+                } else if (revision == favoritesRevision) {
+                    _favorites.value = savedFavorites
+                    _play.update { state -> state?.copy(keptId = state.keptId?.takeIf { id -> savedFavorites.any { it.id == id } }) }
+                    message(string(R.string.message_favourites_write_failed))
+                }
+            }
+        }
+        return true
+    }
+
     /** Favourites keep Pro features and open for everyone, like the starters (ADR-0016, 24 October 2026). */
     fun addFavorite() {
         keepFavorite(announce = true)
@@ -1110,9 +1154,10 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             thumbnailData = Thumbnails.encode(image),
             createdAt = Favorite.createdNow(System.currentTimeMillis()),
         )
-        _favorites.update { Favorites.add(it, favorite) }
-        if (announce) message(string(R.string.message_favourite_added))
-        return favorite.id
+        val accepted = changeFavorites(Favorites.add(_favorites.value, favorite)) {
+            if (announce) message(string(R.string.message_favourite_added))
+        }
+        return if (accepted) favorite.id else null
     }
 
     /**
@@ -1138,29 +1183,23 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         replace(favorite.parameters)
     }
 
-    fun removeFavorite(id: String) {
-        val before = _favorites.value
-        val index = before.indexOfFirst { it.id == id }
-        if (index < 0) return
-        val removed = before[index]
-        _favorites.update { Favorites.remove(it, id) }
-        message(string(R.string.message_favourite_deleted), undo = {
-            _favorites.update { list -> if (list.any { it.id == removed.id }) list else list.toMutableList().apply { add(index.coerceAtMost(size), removed) } }
-        })
-    }
+    fun removeFavorite(id: String) = removeFavorites(setOf(id))
 
     /** Deletes several favourites at once; one "Undo" brings them all back in their places. */
     fun removeFavorites(ids: Set<String>) {
         val before = _favorites.value
-        if (before.none { it.id in ids }) return
-        _favorites.update { list -> list.filterNot { it.id in ids } }
-        message(string(R.string.message_favourites_deleted, before.count { it.id in ids }), undo = {
-            _favorites.update { current ->
-                val kept = current.associateBy { it.id }
-                // The old order, with favourites added since then kept at the end.
-                before.filter { it.id in ids || it.id in kept } + current.filter { c -> before.none { it.id == c.id } }
-            }
-        })
+        val next = before.filterNot { it.id in ids }
+        val count = before.size - next.size
+        if (count == 0) return
+        changeFavorites(next) {
+            val text = if (count == 1) string(R.string.message_favourite_deleted) else string(R.string.message_favourites_deleted, count)
+            message(text, undo = {
+                val current = _favorites.value
+                val kept = current.mapTo(mutableSetOf()) { it.id }
+                val previous = before.mapTo(mutableSetOf()) { it.id }
+                changeFavorites(before.filter { it.id in ids || it.id in kept } + current.filter { it.id !in previous })
+            })
+        }
     }
 
     // ── Files of the macOS app ──
@@ -1190,15 +1229,12 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                     }
                 }
                 is MacFile.Favorites -> {
-                    var added = 0
-                    _favorites.update { current ->
-                        val merged = Favorites.merge(current, file.favorites)
-                        added = merged.added
-                        merged.list
-                    }
-                    val already = file.favorites.size - added
-                    val imported = plural(R.plurals.message_favourites_imported, added)
-                    message(if (already > 0) string(R.string.message_favourites_imported_note, imported, plural(R.plurals.message_favourites_already_there, already)) else imported)
+                    val merged = Favorites.merge(_favorites.value, file.favorites)
+                    val already = file.favorites.size - merged.added
+                    val imported = plural(R.plurals.message_favourites_imported, merged.added)
+                    val summary = if (already > 0) string(R.string.message_favourites_imported_note, imported, plural(R.plurals.message_favourites_already_there, already)) else imported
+                    val result = if (file.skipped > 0) "$summary · " + string(R.string.message_favourites_skipped, file.skipped) else summary
+                    if (merged.added == 0) message(result) else changeFavorites(merged.list) { message(result) }
                 }
                 null -> message(string(R.string.message_file_unknown))
             }
@@ -1283,8 +1319,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         val state = _play.value ?: return
         val id = state.keptId
         if (id != null) {
-            _favorites.update { Favorites.remove(it, id) }
-            _play.value = state.copy(keptId = null)
+            if (changeFavorites(Favorites.remove(_favorites.value, id))) _play.value = state.copy(keptId = null)
         } else {
             _play.value = state.copy(keptId = keepFavorite(announce = false) ?: return)
         }

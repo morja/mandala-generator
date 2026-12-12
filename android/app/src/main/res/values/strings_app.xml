@@ -66,6 +66,9 @@
     <string name="message_live_updating">The live wallpaper shows this mandala in a moment</string>
 
     <!-- Favourites, quotes and pictures -->
+    <string name="message_favourites_unreadable">Could not read favourites. The original file is protected.</string>
+    <string name="message_favourites_write_failed">Could not save favourites.</string>
+    <string name="message_favourites_skipped">Invalid entries skipped: %d</string>
     <string name="message_favourite_added">Added to favourites</string>
     <string name="message_favourite_deleted">Favourite deleted</string>
     <string name="message_favourites_deleted">Favourites deleted: %d</string>

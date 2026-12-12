@@ -103,6 +103,7 @@ targets:
       # The photo loader, with the photo case of the parity test (REV-6).
       - path: Sources/Engine/ImageIOLoader.swift
       # The tour and rating rules are pure and unit-tested.
+      - path: Sources/Model/Stores.swift
       - path: Sources/Model/Tour.swift
       - path: Sources/Model/ReviewPolicy.swift
       # The widget's day and choice rules (WP-10).

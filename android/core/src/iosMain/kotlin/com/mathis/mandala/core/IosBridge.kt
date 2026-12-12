@@ -101,7 +101,7 @@ object IosBridge {
     fun decodeOrNull(json: String): MandalaParameters? =
         runCatching { SettingsJson.decode(json) }.getOrNull()?.takeIf { it.layers.isNotEmpty() }
 
-    fun decodeFavorites(json: String): List<Favorite> = runCatching { SettingsJson.decodeFavorites(json) }.getOrDefault(emptyList())
+    fun decodeFavorites(json: String): List<Favorite>? = runCatching { SettingsJson.decodeFavorites(json) }.getOrNull()
 
     fun encodeFavorites(favorites: List<Favorite>): String = SettingsJson.encodeFavorites(favorites)
 

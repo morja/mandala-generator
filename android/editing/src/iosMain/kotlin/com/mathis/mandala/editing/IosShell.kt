@@ -22,7 +22,7 @@ import kotlin.random.Random
 enum class NewKind { VARIATION, LAYERS, EVERYTHING }
 
 /** What a settings file or a Mac favourites file holds (Android's `MacFile`, flattened for Swift). */
-class OpenedFile(val settings: MandalaParameters?, val favorites: List<Favorite>?)
+class OpenedFile(val settings: MandalaParameters?, val favorites: List<Favorite>?, val skipped: Int = 0)
 
 /** The result of merging an imported favourites file. */
 class FavoritesMerged(val list: List<Favorite>, val added: Int)
@@ -87,7 +87,7 @@ object IosShell {
     /** A settings file or a favourites file of the Mac app (or of this app); null when it is neither. */
     fun decodeFile(text: String): OpenedFile? = when (val file = runCatching { SettingsJson.decodeMacFile(text) }.getOrNull()) {
         is MacFile.Settings -> OpenedFile(file.params, null)
-        is MacFile.Favorites -> OpenedFile(null, file.favorites)
+        is MacFile.Favorites -> OpenedFile(null, file.favorites, file.skipped)
         null -> null
     }
 

@@ -5,6 +5,7 @@ import com.mathis.mandala.editing.Favorites
 import com.mathis.mandala.editing.MyQuotes
 import com.mathis.mandala.core.Favorite
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -23,8 +24,29 @@ class FavoritesTest {
         assertEquals(emptyList<Favorite>(), store.load())
         store.save(listOf(fav("a"), fav("b")))
         assertEquals(listOf(fav("a"), fav("b")), store.load())
-        file.writeText("[{")
-        assertEquals(emptyList<Favorite>(), store.load())
+        val original = file.readText()
+        for (broken in listOf(original + "{", """[{"id":"a","parameters":{"layers":[]}}]""")) {
+            file.writeText(broken)
+            assertEquals(emptyList<Favorite>(), store.loadOrSeed { error("must not reseed") })
+            assertEquals(true, store.unreadable)
+            assertThrows(java.io.IOException::class.java) { store.save(listOf(fav("c"))) }
+            assertEquals(broken, file.readText())
+        }
+        file.writeText(original)
+        assertEquals(listOf(fav("a"), fav("b")), store.load())
+        store.save(emptyList())
+        assertEquals(emptyList<Favorite>(), FavoritesStore(file).load())
+    }
+
+    @Test
+    fun aWriteFailureDoesNotClaimSuccessOrChangeTheOriginal() {
+        val file = File(folder.root, "favorites.json")
+        val store = FavoritesStore(file)
+        store.save(listOf(fav("a")))
+        assertEquals(listOf(fav("a")), store.load())
+        // A non-finite date cannot be encoded. The previous file must still be readable after restart.
+        assertThrows(IllegalArgumentException::class.java) { store.save(listOf(fav("b").copy(createdAt = Double.NaN))) }
+        assertEquals(listOf(fav("a")), FavoritesStore(file).load())
     }
 
     @Test

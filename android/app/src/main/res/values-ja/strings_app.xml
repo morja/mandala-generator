@@ -66,6 +66,9 @@
     <string name="message_live_updating">まもなくライブ壁紙にこのマンダラが表示されます</string>
 
     <!-- Favourites, quotes and pictures -->
+    <string name="message_favourites_unreadable">お気に入りを読み込めません。元のファイルは保護されています。</string>
+    <string name="message_favourites_write_failed">お気に入りを保存できませんでした。</string>
+    <string name="message_favourites_skipped">スキップした無効な項目：%d 件</string>
     <string name="message_favourite_added">お気に入りに追加しました</string>
     <string name="message_favourite_deleted">お気に入りを削除しました</string>
     <string name="message_favourites_deleted">削除したお気に入り: %d</string>

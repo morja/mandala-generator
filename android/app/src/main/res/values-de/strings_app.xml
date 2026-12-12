@@ -66,6 +66,9 @@
     <string name="message_live_updating">Der Live-Hintergrund zeigt dieses Mandala gleich</string>
 
     <!-- Favourites, quotes and pictures -->
+    <string name="message_favourites_unreadable">Favoriten nicht lesbar. Die Originaldatei bleibt geschützt.</string>
+    <string name="message_favourites_write_failed">Favoriten konnten nicht gespeichert werden.</string>
+    <string name="message_favourites_skipped">Ungültige Einträge übersprungen: %d</string>
     <string name="message_favourite_added">Zu Favoriten hinzugefügt</string>
     <string name="message_favourite_deleted">Favorit gelöscht</string>
     <string name="message_favourites_deleted">Favoriten gelöscht: %d</string>
