@@ -101,6 +101,12 @@ Since 23 October 2026 the listing exists in seven languages: English (default), 
 
 The Reddit and launch plan is [MKT-1](../MKT-1-reddit-and-launch-plan.md).
 
+## Release notes for 1.9.2 (code 27)
+
+**Internal testing, 12 December 2026.** The Play API confirmed code 27 on the internal track with notes in all 29 languages. Production still had 1.9.1 (26) at the time of upload. Store descriptions were unchanged. The source tag `android-v1.9.2` points to `634f18a`, built with `tearoom-android-kit` at `b20fb67`. All 263 tests passed on main, including the memory and image parity tests. The release build and bundle signature checks passed. Bundle SHA-256: `bdda09ac025b69f90c275c091caf0a60e683a7f4357f2ea57b4b448cf7309c6a`.
+
+Favourites and history retain their background photos when a new photo is selected. Exported settings include the photo. The editor checks imported files and protects unreadable favourites. Cloud backups exclude background photos, and wallpaper updates handle failures more reliably.
+
 ## Release notes for 1.9.1 (code 26)
 
 **On the internal track and submitted to production on 1 December 2026** (`bin/release internal`, then `bin/release production 26`, Mathis' request "Okay, dann bitte installier die neue Version und lad sie auch hoch", full rollout like 1.9.0, notes in all 29 store languages for the first time; a fresh API read shows code 26 with `completed` on both tracks; the Console's submission activity shows submission 31 "In review"). 1.9.0 (submission 30) had already been published by Google before, so nothing in review was replaced. Source tag: `android-v1.9.1` at `78947b4`. Validation: `android/scripts/check-full` on that commit (parity test and release build), signed `bundleRelease`, signature verified. Bundle SHA-256: `9d75ccce979a2b2d3e386c27745c34e13cf4ba34f0fec72abca411c1b1e2134c`. Changes since 1.9.0: the morning job no longer retries itself about every hour all day (PERF-1, `d96318b`), Start fresh in the menu (one plain layer), the Pro sheet's button names what goes ("Remove Pro parts"), About lists the Material download icon among the Apache-licensed parts. On Mathis' Galaxy S23 the Play build (`one.tearoom.mandala`) was updated from 1.9.0 to 1.9.1 through the Play Store the same evening, as an internal tester from the internal track; data and the placed widgets stayed. Notes: `store/android/<lang>/changelogs/26.txt`.
