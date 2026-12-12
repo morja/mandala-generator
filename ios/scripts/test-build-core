@@ -1,0 +1,25 @@
+#!/bin/sh
+# A failed Gradle run must not publish the stale XCFramework left by a previous build.
+set -eu
+root="$(dirname "$0")/.."
+mkdir -p "$root/build"
+tmp="$(mktemp -d "$root/build/build-core-test.XXXXXX")"
+trap 'rm -rf "$tmp"' EXIT
+framework="android/editing/build/XCFrameworks/release/MandalaCore.xcframework"
+mkdir -p "$tmp/ios/Dahlia/scripts" "$tmp/$framework" "$tmp/ios/build/MandalaCore.xcframework"
+cp "$root/Dahlia/scripts/build-core" "$tmp/ios/Dahlia/scripts/"
+echo stale > "$tmp/$framework/version"
+target="$tmp/ios/build/MandalaCore.xcframework/version"
+echo original > "$target"
+printf '%s\n' '#!/bin/sh' 'echo "w: test warning"' 'exit "$RESULT"' > "$tmp/android/gradlew"
+chmod +x "$tmp/android/gradlew"
+
+status=0
+RESULT=42 "$tmp/ios/Dahlia/scripts/build-core" > "$tmp/log" 2>&1 || status=$?
+test "$status" = 42
+test "$(cat "$target")" = original
+grep -q 'test warning' "$tmp/log"
+
+echo fresh > "$tmp/$framework/version"
+RESULT=0 "$tmp/ios/Dahlia/scripts/build-core"
+test "$(cat "$target")" = fresh

@@ -12,7 +12,14 @@ if [ -z "${JAVA_HOME:-}" ]; then
     export JAVA_HOME
 fi
 
-(cd "$repo/android" && ./gradlew --quiet :editing:assembleMandalaCoreReleaseXCFramework 2>&1 | grep -v "'expect'/'actual'" | grep -v "^w: " || true)
+# Capture Gradle's status before filtering warnings. A cached framework must never mask a failed build.
+if output=$("$repo/android/gradlew" -p "$repo/android" --quiet :editing:assembleMandalaCoreReleaseXCFramework 2>&1); then
+    printf '%s\n' "$output" | sed -e "/'expect'\/'actual'/d" -e '/^w: /d' -e '/^$/d'
+else
+    status=$?
+    printf '%s\n' "$output" >&2
+    exit "$status"
+fi
 built="$repo/android/editing/build/XCFrameworks/release/MandalaCore.xcframework"
 [ -d "$built" ] || { echo "error: MandalaCore.xcframework was not built" >&2; exit 1; }
 mkdir -p "$out"

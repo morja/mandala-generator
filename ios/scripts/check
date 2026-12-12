@@ -6,6 +6,7 @@ set -eu
 here="$(cd "$(dirname "$0")/.." && pwd)"
 sim="${IOS_SIMULATOR:-iPhone 17}"
 # Stale generated files and source rules first (cheap): the catalogue and Tokens.swift against Android's files.
+"$here/scripts/test-build-core"
 "$here/scripts/gen-strings" --check
 "$here/scripts/gen-tokens" --check
 "$here/scripts/gen-style-previews" --check
