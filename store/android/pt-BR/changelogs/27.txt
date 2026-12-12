@@ -1,0 +1,1 @@
+Seus favoritos mantêm as fotos de fundo quando você escolhe uma nova. Agora, ao salvar as configurações, a foto é incluída no arquivo para que você possa abrir a mandala com o mesmo fundo em outro dispositivo.

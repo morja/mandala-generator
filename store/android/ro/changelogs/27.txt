@@ -1,0 +1,1 @@
+Când alegi o nouă fotografie de fundal, mandalele preferate își păstrează fotografiile inițiale. Fișierul de setări include acum și fotografia, ca să poți deschide mandala cu același fundal pe alt dispozitiv.

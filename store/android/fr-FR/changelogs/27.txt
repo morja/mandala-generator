@@ -1,0 +1,1 @@
+Vos favoris gardent leurs photos d’arrière-plan quand vous en choisissez une nouvelle. Le fichier de réglages contient désormais la photo pour que vous puissiez ouvrir le mandala avec le même fond sur un autre appareil.

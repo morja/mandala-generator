@@ -1,0 +1,1 @@
+Khi bạn chọn ảnh nền mới, các mandala yêu thích vẫn giữ ảnh nền cũ. Giờ đây, khi bạn lưu cài đặt, ảnh cũng được lưu trong tệp để bạn có thể mở mandala với cùng ảnh nền trên thiết bị khác.

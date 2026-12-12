@@ -1,0 +1,1 @@
+Gdy wybierzesz nowe zdjęcie tła, ulubione mandale zachowają dotychczasowe zdjęcia. Teraz zdjęcie trafia też do pliku ustawień, więc na innym urządzeniu otworzysz mandalę z tym samym tłem.

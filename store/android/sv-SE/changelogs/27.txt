@@ -1,0 +1,1 @@
+Dina favoriter behåller sina bakgrundsbilder när du väljer en ny. När du sparar inställningarna följer bilden med i filen så att du kan öppna mandalan med samma bakgrund på en annan enhet.

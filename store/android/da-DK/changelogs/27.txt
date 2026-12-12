@@ -1,0 +1,1 @@
+Dine favoritter beholder deres baggrundsbilleder, når du vælger et nyt. Når du gemmer indstillingerne, følger billedet med i filen, så du kan åbne mandalaen på en anden enhed.

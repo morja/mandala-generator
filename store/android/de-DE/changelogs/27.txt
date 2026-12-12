@@ -1,0 +1,1 @@
+Deine Favoriten behalten ihr Hintergrundfoto, wenn du ein neues auswählst. Beim Speichern der Einstellungen landet das Foto mit in der Datei. So kannst du das Mandala auf einem anderen Gerät mit demselben Hintergrund öffnen.

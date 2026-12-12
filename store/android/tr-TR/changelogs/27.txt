@@ -1,0 +1,1 @@
+Yeni bir arka plan fotoğrafı seçtiğinde favorilerindeki mandalaların eski fotoğrafları korunur. Artık ayarları kaydettiğinde fotoğraf da dosyaya eklenir. Böylece mandalayı başka bir cihazda aynı arka planla açabilirsin.

@@ -1,0 +1,1 @@
+Keď vyberieš novú fotku na pozadie, obľúbeným mandalám zostanú pôvodné fotky. Súbor s nastaveniami teraz obsahuje aj fotku, takže mandalu môžeš otvoriť s rovnakým pozadím na inom zariadení.

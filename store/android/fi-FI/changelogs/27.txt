@@ -1,0 +1,1 @@
+Suosikkisi säilyttävät taustakuvansa, kun valitset uuden kuvan. Kun tallennat asetukset, myös kuva tallentuu tiedostoon. Näin voit avata mandalan samalla taustalla toisella laitteella.

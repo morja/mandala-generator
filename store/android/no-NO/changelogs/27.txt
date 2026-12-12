@@ -1,0 +1,1 @@
+Favorittene dine beholder bakgrunnsbildene sine når du velger et nytt bilde. Når du lagrer innstillingene, blir bildet med i filen, slik at du kan åpne mandalaen med samme bakgrunn på en annen enhet.

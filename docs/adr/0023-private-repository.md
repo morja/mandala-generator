@@ -14,7 +14,7 @@ Status: accepted, 5 December 2026 (Mathis' decision). Replaces ADR-0008 (GPL-3.0
 The switch to private is the last step. The iPhone version in review on 5 December 2026 links to the repository from About and from its description, and so do the installed Android versions and both store texts; a link that leads nowhere during a review risks a rejection.
 
 1. In the repository (5 December 2026): this ADR, About without the licence section on Android and iPhone, the store texts without the open-source sentence (29 Android and 11 iPhone languages), the local notarised Mac build, the workflow removed.
-2. After Apple has approved iPhone 1.0 and it is live: release an Android update and an iPhone update with the new About; upload the store texts (Play at once, App Store with the iPhone update).
+2. Release Android 1.9.2 with the new About ahead of the iPhone launch to protect existing favourites and their photos (Mathis’ decision, 12 December 2026). Keep iPhone 1.0 in review. As soon as it is live, follow with iPhone 1.0.1 and the updated store descriptions for both platforms.
 3. The Mac download: set the version in `mac/Info.plist` (it says 1.0 although the last release was v1.5.0), build and notarise, put the zip on the app page of tearoom.one, and change the links on tearoom.one that point to the repository or its releases. Blog articles are Mathis' own texts: propose the change, do not rewrite them.
 4. Switch the repository to private, on Mathis' word at that moment. In the same step: `LICENSE`, the licence parts of `README.md`, `mac/README.md` and `AGENTS.md`. Then decide whether the two public kits (`tearoom-android-kit`, `tearoom-ios-kit`) stay public.
 
