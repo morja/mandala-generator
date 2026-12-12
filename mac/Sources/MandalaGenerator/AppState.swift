@@ -58,7 +58,8 @@ class AppState: ObservableObject {
     @Published var animationOptions = AnimationExportOptions()
     @Published var animationExportProgress: Double? = nil
     @Published var isExporting: Bool = false
-    @Published var favorites: [Favorite] = []
+    @Published private(set) var favorites: [Favorite] = []
+    private lazy var favoritesStore = FavoritesStore(url: favoritesFileURL)
     @Published var myQuotes: [Quote] = [] {
         didSet { saveMyQuotes() }
     }
@@ -127,7 +128,7 @@ class AppState: ObservableObject {
         // Start with a random mandala or restore history
         let hasHistory = loadHistory()
         loadCustomPalettes()
-        loadFavorites()
+        favorites = favoritesStore.initial ?? []
         loadMyQuotes()
         loadStylePreferences()
         if hasHistory {
@@ -472,28 +473,40 @@ class AppState: ObservableObject {
               let jpeg = rep.representation(using: .jpeg,
                                             properties: [.compressionFactor: 0.85]) else { return }
         let fav = Favorite(parameters: parameters, thumbnailData: jpeg)
-        favorites.insert(fav, at: 0)
-        saveFavorites()
+        saveFavorites([fav] + favorites)
     }
 
     func removeFavorite(id: UUID) {
-        favorites.removeAll { $0.id == id }
-        saveFavorites()
+        saveFavorites(favorites.filter { $0.id != id })
     }
 
     func applyFavorite(_ fav: Favorite) {
         parameters = fav.parameters
     }
 
-    private func saveFavorites() {
-        guard let data = try? ParamsJSON.encode(favorites) else { return }
-        try? data.write(to: favoritesFileURL)
-    }
-
-    private func loadFavorites() {
-        guard let data   = try? Data(contentsOf: favoritesFileURL),
-              let loaded = try? ParamsJSON.decodeFavorites(data) else { return }
-        favorites = loaded
+    private func saveFavorites(_ list: [Favorite]) {
+        do {
+            try favoritesStore.save(list)
+            favorites = list
+        } catch {
+            let alert = NSAlert()
+            alert.informativeText = error.localizedDescription
+            if favoritesStore.initial == nil {
+                alert.messageText = "Could not read favourites. The original file is protected."
+                alert.addButton(withTitle: "Try Again")
+                alert.addButton(withTitle: "Cancel")
+                while alert.runModal() == .alertFirstButtonReturn {
+                    favoritesStore = FavoritesStore(url: favoritesFileURL)
+                    if let recovered = favoritesStore.initial {
+                        favorites = recovered
+                        break
+                    }
+                }
+            } else {
+                alert.messageText = "Could not save favourites."
+                alert.runModal()
+            }
+        }
     }
 
     private var favoritesFileURL: URL {
@@ -768,6 +781,7 @@ class AppState: ObservableObject {
         let cropRect = CGRect(x: cropOrig, y: cropOrig, width: outputSize, height: outputSize)
 
         animationExportProgress = 0.0
+        defer { animationExportProgress = nil }
 
         let variants: [(Int, MandalaParameters)] = (0..<frameCount).map { f in
             var p = baseParams
@@ -808,19 +822,28 @@ class AppState: ObservableObject {
 
         animationExportProgress = 0.95
 
-        if options.format == "gif" {
-            writeAnimationGIF(to: url, frames: frames, frameCount: frameCount, fps: fps, size: outputSize)
-        } else {
-            await writeAnimationMOV(to: url, frames: frames, frameCount: frameCount, fps: fps, size: outputSize)
+        do {
+            guard frames.count == frameCount else { throw CocoaError(.fileWriteUnknown) }
+            try await AnimationFile.write(to: url) { temporary in
+                if options.format == "gif" {
+                    try Self.writeAnimationGIF(to: temporary, frames: frames, frameCount: frameCount, fps: fps)
+                } else {
+                    try await Self.writeAnimationMOV(to: temporary, frames: frames, frameCount: frameCount, fps: fps, size: outputSize)
+                }
+            }
+        } catch is CancellationError {
+            return
+        } catch {
+            let alert = NSAlert(error: error)
+            alert.messageText = "Could not export the animation."
+            alert.runModal()
         }
-
-        animationExportProgress = nil
     }
 
-    private func writeAnimationGIF(to url: URL, frames: [Int: CGImage], frameCount: Int, fps: Int, size: Int) {
+    static func writeAnimationGIF(to url: URL, frames: [Int: CGImage], frameCount: Int, fps: Int) throws {
         guard let dest = CGImageDestinationCreateWithURL(
             url as CFURL, UTType.gif.identifier as CFString, frameCount, nil
-        ) else { return }
+        ) else { throw CocoaError(.fileWriteUnknown) }
         CGImageDestinationSetProperties(dest,
             [kCGImagePropertyGIFDictionary: [kCGImagePropertyGIFLoopCount: 0]] as CFDictionary)
         let delay = 1.0 / Double(fps)
@@ -829,14 +852,16 @@ class AppState: ObservableObject {
             kCGImagePropertyGIFUnclampedDelayTime: delay
         ]] as CFDictionary
         for i in 0..<frameCount {
-            if let cg = frames[i] { CGImageDestinationAddImage(dest, cg, fProps) }
+            try Task.checkCancellation()
+            guard let cg = frames[i] else { throw CocoaError(.fileWriteUnknown) }
+            CGImageDestinationAddImage(dest, cg, fProps)
         }
-        CGImageDestinationFinalize(dest)
+        guard CGImageDestinationFinalize(dest) else { throw CocoaError(.fileWriteUnknown) }
     }
 
-    private func writeAnimationMOV(to url: URL, frames: [Int: CGImage], frameCount: Int, fps: Int, size: Int) async {
-        try? FileManager.default.removeItem(at: url)
-        guard let writer = try? AVAssetWriter(outputURL: url, fileType: .mov) else { return }
+    static func writeAnimationMOV(to url: URL, frames: [Int: CGImage], frameCount: Int, fps: Int, size: Int) async throws {
+        let writer = try AVAssetWriter(outputURL: url, fileType: .mov)
+        defer { if writer.status == .writing { writer.cancelWriting() } }
         let videoSettings: [String: Any] = [
             AVVideoCodecKey: AVVideoCodecType.hevc,
             AVVideoWidthKey: size,
@@ -852,24 +877,32 @@ class AppState: ObservableObject {
         ]
         let adaptor = AVAssetWriterInputPixelBufferAdaptor(
             assetWriterInput: writerInput, sourcePixelBufferAttributes: sourceAttr)
+        guard writer.canAdd(writerInput) else { throw CocoaError(.fileWriteUnknown) }
         writer.add(writerInput)
-        writer.startWriting()
+        guard writer.startWriting() else { throw writer.error ?? CocoaError(.fileWriteUnknown) }
         writer.startSession(atSourceTime: CMTime.zero)
         let frameDuration = CMTime(value: 1, timescale: CMTimeScale(fps))
         for i in 0..<frameCount {
+            try Task.checkCancellation()
+            let deadline = ContinuousClock.now + .seconds(30)
             while !writerInput.isReadyForMoreMediaData {
-                try? await Task.sleep(nanoseconds: 1_000_000)
+                guard writer.status == .writing, ContinuousClock.now < deadline else {
+                    throw writer.error ?? CocoaError(.fileWriteUnknown)
+                }
+                try await Task.sleep(for: .milliseconds(5))
             }
-            if let cg = frames[i],
-               let buffer = cgImageToPixelBuffer(cg, size: CGSize(width: size, height: size)) {
-                adaptor.append(buffer, withPresentationTime: CMTimeMultiply(frameDuration, multiplier: Int32(i)))
+            guard let cg = frames[i],
+                  let buffer = cgImageToPixelBuffer(cg, size: CGSize(width: size, height: size)),
+                  adaptor.append(buffer, withPresentationTime: CMTimeMultiply(frameDuration, multiplier: Int32(i))) else {
+                throw writer.error ?? CocoaError(.fileWriteUnknown)
             }
         }
         writerInput.markAsFinished()
         await writer.finishWriting()
+        guard writer.status == .completed else { throw writer.error ?? CocoaError(.fileWriteUnknown) }
     }
 
-    private func cgImageToPixelBuffer(_ image: CGImage, size: CGSize) -> CVPixelBuffer? {
+    private static func cgImageToPixelBuffer(_ image: CGImage, size: CGSize) -> CVPixelBuffer? {
         var buffer: CVPixelBuffer?
         let attrs: [String: Any] = [
             kCVPixelBufferCGImageCompatibilityKey as String: true,

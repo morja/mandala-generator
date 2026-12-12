@@ -27,9 +27,11 @@ enum ParamsJSON {
     /// One settings object (a saved settings file).
     static func decode(_ data: Data) throws -> MandalaParameters {
         var params = try JSONDecoder().decode(MandalaParameters.self, from: data)
-        if let object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] {
-            params.extras = extras(of: object)
+        guard let object = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+              !rootKeys.isDisjoint(with: object.keys), !params.layers.isEmpty else {
+            throw CocoaError(.fileReadCorruptFile)
         }
+        params.extras = extras(of: object)
         return params
     }
 
@@ -40,12 +42,13 @@ enum ParamsJSON {
         for i in list.indices where i < objects.count {
             if let object = objects[i] as? [String: Any] { list[i].extras = extras(of: object) }
         }
-        return list
+        return list.filter { !$0.layers.isEmpty }
     }
 
     /// The favourites file; each favourite's parameters keep their unknown fields.
     static func decodeFavorites(_ data: Data) throws -> [Favorite] {
         var list = try JSONDecoder().decode([Favorite].self, from: data)
+        guard list.allSatisfy({ !$0.parameters.layers.isEmpty }) else { throw CocoaError(.fileReadCorruptFile) }
         let objects = (try? JSONSerialization.jsonObject(with: data)) as? [Any] ?? []
         for i in list.indices where i < objects.count {
             if let object = (objects[i] as? [String: Any])?["parameters"] as? [String: Any] {

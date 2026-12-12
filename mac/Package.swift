@@ -11,6 +11,7 @@ let package = Package(
             name: "MandalaGenerator",
             path: "Sources/MandalaGenerator",
             resources: [.copy("Resources/StylePreviews")]
-        )
+        ),
+        .testTarget(name: "MandalaGeneratorTests", dependencies: ["MandalaGenerator"])
     ]
 )
