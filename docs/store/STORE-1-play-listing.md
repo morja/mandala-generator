@@ -103,6 +103,8 @@ The Reddit and launch plan is [MKT-1](../MKT-1-reddit-and-launch-plan.md).
 
 ## Release notes for 1.9.2 (code 27)
 
+**Submitted to production, 12 December 2026.** The Play Store updated a Galaxy S23 from 1.9.1 to 1.9.2 on the internal track. The editor opened with the layer and favourites controls available. The same bundle was promoted to all users with `bin/release production 27`. A separate Play API read confirmed code 27 as `completed` on both tracks with all 29 translations. The public German listing still showed 1.9.1 immediately after submission.
+
 **Internal testing, 12 December 2026.** The Play API confirmed code 27 on the internal track with notes in all 29 languages. Production still had 1.9.1 (26) at the time of upload. Store descriptions were unchanged. The source tag `android-v1.9.2` points to `634f18a`, built with `tearoom-android-kit` at `b20fb67`. All 263 tests passed on main, including the memory and image parity tests. The release build and bundle signature checks passed. Bundle SHA-256: `bdda09ac025b69f90c275c091caf0a60e683a7f4357f2ea57b4b448cf7309c6a`.
 
 Favourites and history retain their background photos when a new photo is selected. Exported settings include the photo. The editor checks imported files and protects unreadable favourites. Cloud backups exclude background photos, and wallpaper updates handle failures more reliably.
