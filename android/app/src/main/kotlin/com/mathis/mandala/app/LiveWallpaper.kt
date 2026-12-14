@@ -166,7 +166,7 @@ class LiveWallpaperService : WallpaperService() {
         private val frame = object : Runnable {
             override fun run() {
                 draw()
-                if (visible) handler.postDelayed(this, FRAME_MS)
+                if (visible) handler.postDelayed(this, LiveFrameRate.frameMs(settings))
             }
         }
 
@@ -367,8 +367,6 @@ class LiveWallpaperService : WallpaperService() {
     }
 
     internal companion object {
-        /** About 30 frames a second, and only while the wallpaper is visible. */
-        const val FRAME_MS = 33L
         /** One full turn. */
         const val TURN_SECONDS = 240.0
         const val BREATH_SECONDS = 8.0
@@ -516,6 +514,22 @@ class Scene(val bottom: Bitmap?, val turning: List<Turning>, val top: Bitmap?) {
         turning.forEach { it.bitmap.recycle() }
         top?.recycle()
     }
+}
+
+/**
+ * How often the live wallpaper draws, and only while it is visible (REV-6 F11 b): the slow turn alone
+ * needs no more than about 15 frames a second; breathing and colour drift keep about 30, so they stay
+ * smooth. Plain, so a JVM test covers it.
+ */
+internal object LiveFrameRate {
+    /** About 30 frames a second. */
+    const val SMOOTH_MS = 33L
+
+    /** About 15 frames a second. */
+    const val CALM_MS = 66L
+
+    fun frameMs(settings: LiveSettings): Long =
+        if (settings.breathing || settings.colourDrift) SMOOTH_MS else CALM_MS
 }
 
 /** When the live wallpaper renders its mandala again; plain, so a JVM test covers it. */
