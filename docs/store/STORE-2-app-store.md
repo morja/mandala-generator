@@ -58,6 +58,7 @@ Apple allows 55 characters for the description, so the Play text (STORE-1) was s
 - 30 November 2026, evening: resubmission attempted with Mathis' OK (API, PATCH reviewSubmissions submitted=true). Refused with 409 "Version is not ready to be submitted yet, please try again later": the version item stays REJECTED until App Review answers the reply. The age rating declaration says no advertising, as it should.
 - 4 December 2026: the API resubmission was still refused (409), but "Update Review" in App Store Connect worked when Mathis pressed it; version 1.0 is "Waiting for Review" again. Release stays manual.
 - 12 December 2026: still "Waiting for Review" after eight days while other apps passed; Mathis requested an expedited review, which Apple accepted ("We'll expedite review for Dahlia – Mandala Maker"). A rejection during this review returns a resubmission to the expedited queue automatically.
+- 15 December 2026: Apple verified the account's DSA trader details (first with the wrong phone). The trader phone is now the public contact number, confirmed by call; Dahlia, Paperboat, Weatherfold, Lazy Moves and Mellowbell are trader apps, Wochenwerk Pilot is set back to non-trader. The EU store pages update with a delay.
 
 ### Open, with the packages
 
