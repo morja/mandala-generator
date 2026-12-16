@@ -61,6 +61,7 @@ Apple allows 55 characters for the description, so the Play text (STORE-1) was s
 - 15 December 2026: Apple verified the account's DSA trader details (first with the wrong phone). The trader phone is now the public contact number, confirmed by call; Dahlia, Paperboat, Weatherfold, Lazy Moves and Mellowbell are trader apps, Wochenwerk Pilot is set back to non-trader. The EU store pages update with a delay.
 - 16 December 2026: Apple approved version 1.0 with Dahlia Pro (one.tearoom.mandala.pro); state "Pending Developer Release", release stays manual on Mathis' word.
 - 16 December 2026: released on Mathis' word through the API (appStoreVersionReleaseRequests); state "Ready for Sale". 1.0.1 with the photo and favourites fixes follows.
+- 16 December 2026: version 1.0.1 (build 6) prepared from `main` at 681905f (background photos of favourites and history kept, photo carried in saved settings, unreadable favourites guarded and failed saves reported, About without the licence section). `ios/scripts/check-full` green; signed archive and IPA in `ios/build/archive/` (main checkout), exported with the team API key. Not uploaded; no version created in App Store Connect. What's New: `store/ios/<locale>/release_notes.txt`, the text of Android 1.9.2.
 
 ### Open, with the packages
 
