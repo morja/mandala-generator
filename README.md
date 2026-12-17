@@ -10,7 +10,7 @@ On Android the app is called Dahlia – Mandala Maker. With Pro, a mandala can a
 
 | | |
 |---|---|
-| [`mac/`](mac/README.md) | macOS app (Swift, SwiftUI, Core Image). Download from the [latest release](https://github.com/morja/mandala-generator/releases/latest). |
+| [`mac/`](mac/README.md) | macOS app (Swift, SwiftUI, Core Image). Download from [tearoom.one](https://www.tearoom.one/en/apps/dahlia). |
 | [`android/`](android/README.md) | Android app (Kotlin, Jetpack Compose), its renderer as a plain Kotlin module, a command-line tool and parity tests against the macOS renderer. |
 | [`docs/`](docs/adr/README.md) | Decisions (ADRs), approvals and reports for both apps. |
 

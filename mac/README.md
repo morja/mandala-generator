@@ -4,14 +4,11 @@ A native macOS app for generating neon light-painting mandala images. Every para
 
 ## Download
 
-1. Go to the [latest release](https://github.com/morja/mandala-generator/releases/latest)
-2. Download **Mandala-Generator.zip** and unzip it
-3. Move **Mandala Generator.app** to your Applications folder
-4. Double-click to open — macOS will block it the first time
-5. Open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway**
-6. Confirm by clicking **Open** in the dialog
+1. Download **Mandala-Generator.zip** from the [Dahlia page on tearoom.one](https://www.tearoom.one/en/apps/dahlia) and unzip it
+2. Move **Mandala Generator.app** to your Applications folder
+3. Double-click to open
 
-This is required once because the app is not notarised with Apple.
+The app is signed with Developer ID and notarised by Apple, so it opens without a warning.
 
 Requires macOS 14 or later.
 
