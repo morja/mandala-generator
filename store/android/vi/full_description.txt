@@ -6,7 +6,7 @@ Tạo mỗi mandala với tối đa năm lớp. Mỗi lớp có phong cách riê
 
 Chọn nền là gradient, tia nắng, hạt hoặc ảnh của riêng bạn. Thêm hiệu ứng nở, sao hoặc họa tiết góc, một câu trích dẫn phát sáng nhẹ nhàng, hoặc vẽ tay với đối xứng xoay.
 
-Lưu mandala vào thư viện dưới dạng hình vuông, theo kích thước màn hình hoặc các tỷ lệ dọc/ngang như 4:5, 2:3 và 16:9, hiển thị toàn bộ mandala hoặc lấp đầy khung hình. Bạn có thể đặt làm hình nền hoặc chia sẻ. Bắt đầu với 23 mẫu yêu thích có sẵn, lưu lại các thiết kế của riêng bạn và di chuyển chúng giữa điện thoại và phiên bản Mac.
+Lưu mandala vào thư viện dưới dạng hình vuông, theo kích thước màn hình hoặc các tỷ lệ dọc/ngang như 4:5, 2:3 và 16:9, hiển thị toàn bộ mandala hoặc lấp đầy khung hình. Bạn có thể đặt làm hình nền hoặc chia sẻ. Bắt đầu với 23 mẫu yêu thích có sẵn, lưu lại các thiết kế của riêng bạn và di chuyển chúng giữa điện thoại, ứng dụng cho iPhone và iPad, và phiên bản Mac.
 
 Ứng dụng miễn phí: bao gồm mọi phong cách và bảng màu, tất cả hiệu ứng, ba lớp, số lượng mục yêu thích không giới hạn, lưu và chia sẻ ở kích thước màn hình mà không có hình mờ. Phiên bản Pro là tùy chọn mua một lần, không cần đăng ký: mở khóa tối đa năm lớp, biểu tượng, văn bản và trích dẫn, cùng khả năng di chuyển các lớp và biểu tượng. Pro lưu ảnh ở độ phân giải 2048 px phù hợp cho in ấn và hình nền, cho phép đặt mandala thủ công và tinh chỉnh độ sáng, độ tương phản, độ bão hòa, đồng thời xuất bản vẽ đường SVG. Pro còn có các tính năng hình nền thay đổi: hình nền động xoay chậm, hình nền mới từ mục yêu thích mỗi sáng, và cặp hình nền màn hình chính/màn hình khóa đồng bộ. Hãy thử thêm lớp, biểu tượng và trích dẫn trong trình chỉnh sửa trước khi quyết định mua.
 
