@@ -62,6 +62,7 @@ Apple allows 55 characters for the description, so the Play text (STORE-1) was s
 - 16 December 2026: Apple approved version 1.0 with Dahlia Pro (one.tearoom.mandala.pro); state "Pending Developer Release", release stays manual on Mathis' word.
 - 16 December 2026: released on Mathis' word through the API (appStoreVersionReleaseRequests); state "Ready for Sale". 1.0.1 with the photo and favourites fixes follows.
 - 16 December 2026: 1.0.1 (build 6) uploaded with the team key and submitted through the API on Mathis' word (review submission e61db8d5-fd96-4c09-9d6d-80efe2359147, version 7a872849-0900-4578-871b-a285775f2012); What's New set in all 11 locales; release type manual. State "Waiting for Review".
+- 17 December 2026: Apple approved 1.0.1; released on Mathis' word through the API, state "Ready for Sale".
 - 16 December 2026: version 1.0.1 (build 6) prepared from `main` at 681905f (background photos of favourites and history kept, photo carried in saved settings, unreadable favourites guarded and failed saves reported, About without the licence section). `ios/scripts/check-full` green; signed archive and IPA in `ios/build/archive/` (main checkout), exported with the team API key. Not uploaded; no version created in App Store Connect. What's New: `store/ios/<locale>/release_notes.txt`, the text of Android 1.9.2.
 
 ### Open, with the packages
