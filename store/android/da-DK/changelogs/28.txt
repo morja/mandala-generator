@@ -1,0 +1,1 @@
+Den levende baggrund bruger mindre batteri: Når den kun drejer, tegner den nu 15 billeder i sekundet i stedet for 30. Med vejrtrækning eller farveskift slået til bliver den på 30, så begge forbliver jævne.

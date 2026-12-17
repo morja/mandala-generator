@@ -1,0 +1,1 @@
+Tapetul animat consumă mai puțină baterie: când doar se rotește, desenează acum 15 cadre pe secundă în loc de 30. Cu Respirația sau Deriva culorilor activate rămâne la 30, ca ambele să rămână fluide.

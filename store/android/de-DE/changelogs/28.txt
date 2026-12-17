@@ -1,0 +1,1 @@
+Der Live-Hintergrund braucht weniger Akku: Wenn er sich nur dreht, zeichnet er jetzt 15 statt 30 Bilder pro Sekunde. Mit Atmen oder Farbwandel bleibt er bei 30, damit beides flüssig bleibt.

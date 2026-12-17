@@ -1,0 +1,1 @@
+De live wallpaper gebruikt minder batterij: als hij alleen draait, tekent hij nu 15 beelden per seconde in plaats van 30. Met Ademen of Kleurverloop aan blijft hij op 30, zodat beide vloeiend blijven.

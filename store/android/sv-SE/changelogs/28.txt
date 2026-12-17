@@ -1,0 +1,1 @@
+Den levande bakgrunden drar mindre batteri: När den bara roterar ritar den nu 15 bilder per sekund i stället för 30. Med andning eller färgskiftning påslagen stannar den på 30 så att båda förblir mjuka.

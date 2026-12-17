@@ -1,0 +1,1 @@
+Żywa tapeta zużywa mniej baterii: gdy tylko się obraca, rysuje teraz 15 klatek na sekundę zamiast 30. Przy włączonym oddechu lub dryfie kolorów zostaje przy 30, aby oba efekty pozostały płynne.

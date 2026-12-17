@@ -1,0 +1,1 @@
+Lo sfondo animato consuma meno batteria: quando ruota soltanto, ora disegna 15 fotogrammi al secondo invece di 30. Con Respiro o Deriva colore attivi resta a 30, così entrambi restano fluidi.

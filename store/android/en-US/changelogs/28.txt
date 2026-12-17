@@ -1,0 +1,1 @@
+The live wallpaper uses less battery: when it only turns, it now draws 15 frames a second instead of 30. With Breathing or Colour drift on, it stays at 30 so both remain smooth.

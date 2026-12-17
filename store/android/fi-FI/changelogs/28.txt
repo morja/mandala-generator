@@ -1,0 +1,1 @@
+Live-taustakuva kuluttaa vähemmän akkua: kun se vain pyörii, se piirtää nyt 15 kuvaa sekunnissa 30:n sijaan. Kun hengitys tai värien liukuma on päällä, se pysyy 30:ssä, jotta liike pysyy sujuvana.

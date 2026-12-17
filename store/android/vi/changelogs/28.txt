@@ -1,0 +1,1 @@
+Hình nền động tốn ít pin hơn: khi chỉ xoay, giờ đây nó vẽ 15 khung hình mỗi giây thay vì 30. Khi bật Thở hoặc Trôi màu, nó vẫn giữ 30 để cả hai luôn mượt mà.

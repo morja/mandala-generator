@@ -1,0 +1,1 @@
+El fondo de pantalla animado gasta menos batería: cuando solo gira, ahora dibuja 15 imágenes por segundo en lugar de 30. Con Respiración o Deriva de color activados, se mantiene en 30 para que sigan siendo fluidos.

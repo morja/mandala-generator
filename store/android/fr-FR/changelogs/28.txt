@@ -1,0 +1,1 @@
+Le fond d'écran animé consomme moins de batterie : quand il ne fait que tourner, il affiche désormais 15 images par seconde au lieu de 30. Avec Respiration ou Dérive des couleurs, il reste à 30 pour que tout reste fluide.

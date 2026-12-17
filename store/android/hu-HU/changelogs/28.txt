@@ -1,0 +1,1 @@
+Az élő háttérkép kevesebb akkumulátort használ: ha csak forog, mostantól 30 helyett 15 képkockát rajzol másodpercenként. Bekapcsolt légzés vagy színsodródás mellett 30-on marad, hogy mindkettő folyamatos maradjon.

@@ -1,0 +1,1 @@
+Den levende bakgrunnen bruker mindre batteri: Når den bare roterer, tegner den nå 15 bilder i sekundet i stedet for 30. Med pust eller fargeskifte slått på holder den seg på 30, så begge forblir jevne.
