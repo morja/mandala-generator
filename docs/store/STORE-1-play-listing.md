@@ -103,6 +103,8 @@ The Reddit and launch plan is [MKT-1](../MKT-1-reddit-and-launch-plan.md).
 
 ## Release notes for 1.9.3 (code 28)
 
+**Submitted to production, 17 December 2026.** The fast build 1.9.3 (28) was installed on the Galaxy S23 over ADB: the editor opened, the favourites sheet showed its thumbnails, and the system live wallpaper preview of the wallpaper service animated; no crash in the log. The same bundle was promoted to all users with `bin/release production 28`; the Play API confirmed code 28 as `completed` on both tracks with all 29 translations. Google's review follows.
+
 **Internal testing, 17 December 2026.** `bin/release internal` uploaded code 28 with notes in all 29 languages; the Play API confirmed it on the internal track, production still had 1.9.2 (27). Source tag `android-v1.9.3` at `769a780`, built with `tearoom-android-kit` at `b20fb67`. `android/scripts/check-full` passed (parity test and release build); the bundle signature check passed. The only change since 1.9.2 is the live wallpaper drawing 15 frames a second while it only turns (`351e8e3`, REV-6 F11 b); the other REV-6 fixes (`dd45d99`) were already in 1.9.2. Notes: `store/android/<lang>/changelogs/28.txt`.
 
 **Store listing, 17 December 2026.** The full descriptions in all 29 languages lost the closing sentence "Dahlia is open source under the GNU GPL 3.0" with its link (ADR-0023 point 4), uploaded with `bin/release listing --no-images`; title, short description and images unchanged. Read back with `bin/release pull`: every text equals `store/android/`.
